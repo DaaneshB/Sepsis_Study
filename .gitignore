@@ -1,0 +1,112 @@
+# --- MIMIC data and anything derived from it (PhysioNet data use agreement) ---
+# scripts/check_repo_safety.py checks the same rules in pre-commit and CI.
+# Any depth:
+data/
+cache/
+outputs/
+# Repo root only. docs/results/ holds totals and is allowed:
+/results/
+/results_local/
+# output of the notebook's demo mode (invented data)
+sepsis_demo_runs*/
+sepsis_results/
+
+# tabular / binary data formats
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.avro
+*.orc
+*.pkl
+*.pickle
+*.jsonl
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.db
+*.sqlite
+*.duckdb
+*.rds
+*.RData
+*.rdata
+*.sas7bdat
+*.dta
+*.sav
+*.joblib
+*.sqlite3
+*.dat
+*.mat
+# small, invented fixtures for tests (the guard caps them at 50 KB and rejects MIMIC-style ids)
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.tsv
+!tests/fixtures/**/*.jsonl
+
+# archives
+*.zip
+*.gz
+*.tar
+*.7z
+*.tgz
+*.rar
+*.lz4
+*.bz2
+*.xz
+*.zst
+
+# Office files
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.xlsx
+*.xlsm
+*.xlsb
+*.xls
+*.ods
+~$*
+
+# model weights / Hugging Face cache
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.ckpt
+*.onnx
+.huggingface/
+hf_cache/
+
+# secrets / credentials
+.env
+.env.*
+!.env.example
+*.json.key
+*.pem
+*.key
+credentials.json
+client_secret*.json
+token.json
+service-account*.json
+application_default_credentials.json
+*hf_token*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# notebooks are committed without outputs (pre-commit runs nbstripout)
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

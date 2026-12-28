@@ -1,0 +1,14 @@
+# For Colab, which has most of these already. The notebook installs accelerate and bitsandbytes
+# when they are missing. Each run records the exact versions it used.
+google-cloud-bigquery
+db-dtypes
+pandas
+numpy
+scipy
+scikit-learn
+matplotlib
+transformers
+accelerate
+bitsandbytes
+torch
+huggingface_hub

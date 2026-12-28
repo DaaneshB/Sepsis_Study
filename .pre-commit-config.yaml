@@ -1,0 +1,15 @@
+# Set up once per clone: pip install -r requirements-dev.txt, then python -m pre_commit install
+# Every commit then strips notebook outputs and runs the data-leak guard.
+repos:
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout
+  - repo: local
+    hooks:
+      - id: repo-safety
+        name: repo safety (no MIMIC data, outputs or credentials)
+        entry: python scripts/check_repo_safety.py
+        language: python   # pre-commit supplies the interpreter
+        pass_filenames: true
+        always_run: false

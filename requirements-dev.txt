@@ -1,0 +1,10 @@
+# For tests and CI, which use invented data only. Colab packages are in requirements.txt.
+pytest
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+google-cloud-bigquery
+pre-commit
+nbstripout
