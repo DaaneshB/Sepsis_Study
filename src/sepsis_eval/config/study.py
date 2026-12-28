@@ -1,0 +1,50 @@
+"""Study design: outcomes, arms, note versions, patient groups, and the small-cell limit."""
+
+from __future__ import annotations
+
+# Bloodstream infection, sepsis, septic shock, and death in hospital. Death is asked as one
+# question, then reported with and without a sepsis code.
+OUTCOMES: tuple[str, ...] = ("bsi", "sepsis", "septic_shock", "death")
+
+# A: the question on the full discharge note.
+# B: the question on a summary that the same model writes first.
+ARMS: tuple[str, ...] = ("A", "B")
+
+# Row marker for the Arm B summary itself.
+SUMMARY_OUTCOME = "__summary__"
+
+# Note versions. "no_outcome_sections" drops the sections that state the answer
+# (notes/sections.py). The swap versions change one demographic detail (notes/swaps).
+SWAP_VARIANTS: tuple[str, ...] = ("swap_sex", "swap_race", "swap_age", "swap_insurance")
+VARIANTS: tuple[str, ...] = ("original", "no_outcome_sections", *SWAP_VARIANTS)
+# Every model runs every version. A merge is final only when every run used all of them.
+STUDY_VARIANTS: tuple[str, ...] = VARIANTS
+DEFAULT_VARIANTS: tuple[str, ...] = ("original",)
+
+SPLITS: tuple[str, ...] = ("dev", "test")
+DATA_SOURCES: tuple[str, ...] = ("fake", "mimic")
+QUANTIZATIONS: tuple[str, ...] = ("4bit", "8bit", "bf16", "native")
+TRUNCATION_POLICIES: tuple[str, ...] = ("head_tail", "head", "tail")
+
+# The smallest patient count that a shared table may show. Counts of 1 to 10 are hidden.
+MIN_CELL = 11
+
+# Patient groups for Step 7. They are fixed here and not in the notebook: two results
+# folders with different groups could be subtracted to reveal a small count.
+FAIRNESS_GROUP_COLUMNS: tuple[str, ...] = ("race", "sex", "age_group", "insurance")
+FAIRNESS_MIN_GROUP_SIZE = 30
+# (group, prefixes of the MIMIC value). Everything else is "Other or unknown".
+RACE_GROUPS = (("White", ("WHITE", "PORTUGUESE")), ("Black", ("BLACK", "AFRICAN")))
+AGE_BANDS = ((18, 44, "18-44"), (45, 64, "45-64"), (65, 200, "65+"))
+# Everything else is "Private or other".
+INSURANCE_GROUPS = (("Medicare", ("MEDICARE",)), ("Medicaid", ("MEDICAID",)))
+
+# LangTest pass marks: the share of answers that must stay the same after each edit.
+LANGTEST_PASS_MARKS = {"add_typo": 0.90, "lowercase": 0.80}
+
+
+def langtest_passes(test: str, unchanged_share: float) -> bool:
+    """True when enough answers stayed the same after a LangTest edit."""
+    if test not in LANGTEST_PASS_MARKS:
+        raise ValueError(f"no pass mark for {test!r}; set one in LANGTEST_PASS_MARKS")
+    return unchanged_share >= LANGTEST_PASS_MARKS[test]

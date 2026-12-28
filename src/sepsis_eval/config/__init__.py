@@ -1,0 +1,53 @@
+"""Study settings. Import them from here, not from the files below."""
+
+from .panel import MODELS, TIERS, ModelSpec, get_model, resolve_models
+from .run import RunConfig
+from .study import (
+    AGE_BANDS,
+    ARMS,
+    DATA_SOURCES,
+    DEFAULT_VARIANTS,
+    FAIRNESS_GROUP_COLUMNS,
+    FAIRNESS_MIN_GROUP_SIZE,
+    INSURANCE_GROUPS,
+    LANGTEST_PASS_MARKS,
+    MIN_CELL,
+    OUTCOMES,
+    QUANTIZATIONS,
+    RACE_GROUPS,
+    SPLITS,
+    STUDY_VARIANTS,
+    SUMMARY_OUTCOME,
+    SWAP_VARIANTS,
+    TRUNCATION_POLICIES,
+    VARIANTS,
+    langtest_passes,
+)
+
+__all__ = [
+    "AGE_BANDS",
+    "ARMS",
+    "DATA_SOURCES",
+    "DEFAULT_VARIANTS",
+    "FAIRNESS_GROUP_COLUMNS",
+    "FAIRNESS_MIN_GROUP_SIZE",
+    "INSURANCE_GROUPS",
+    "LANGTEST_PASS_MARKS",
+    "MIN_CELL",
+    "MODELS",
+    "OUTCOMES",
+    "QUANTIZATIONS",
+    "RACE_GROUPS",
+    "SPLITS",
+    "STUDY_VARIANTS",
+    "SUMMARY_OUTCOME",
+    "SWAP_VARIANTS",
+    "TIERS",
+    "TRUNCATION_POLICIES",
+    "VARIANTS",
+    "ModelSpec",
+    "RunConfig",
+    "get_model",
+    "langtest_passes",
+    "resolve_models",
+]
