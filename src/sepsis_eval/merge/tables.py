@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .. import metrics
-from ..config import MODELS, OUTCOMES
+from ..config import EVEN_SPLITS, MODELS, OUTCOMES
 
 
 def common_items(answers: pd.DataFrame, partial: bool = False) -> tuple[pd.DataFrame, bool]:
@@ -84,11 +84,15 @@ def sort_panel(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_prevalence_metrics(table: pd.DataFrame, prevalence: dict) -> pd.DataFrame:
-    """Add PPV and NPV at each outcome's rate in the whole cohort."""
+    """Add PPV and NPV at each outcome's rate in the whole cohort.
+
+    Not for an outcome in config.EVEN_SPLITS: its test notes do not have the cohort's mix of
+    stays, so its recall and specificity do not carry over.
+    """
     m = table.copy()
     ppv, npv = [], []
     for r in m.itertuples():
-        prev = prevalence.get(r.outcome)
+        prev = None if r.outcome in EVEN_SPLITS else prevalence.get(r.outcome)
         if prev is None:
             ppv.append(np.nan)
             npv.append(np.nan)

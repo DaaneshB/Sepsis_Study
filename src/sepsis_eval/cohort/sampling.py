@@ -11,7 +11,7 @@ import hashlib
 
 import pandas as pd
 
-from ..config import OUTCOMES
+from ..config import EVEN_SPLITS, OUTCOMES
 
 
 def assign_split(item_ids, dev_frac: float, seed: int) -> pd.Series:
@@ -38,7 +38,9 @@ def make_test_set(
 
     cohort: one row per stay, with `id_col` and a 0/1 column per outcome.
     n_per_class: positives per outcome and split, with as many negatives. An int applies to both
-    splits; {"dev": 50, "test": 200} sets them apart. A class with too few stays limits both.
+    splits; {"dev": 50, "test": 400} sets them apart. A class with too few stays limits both.
+    An outcome in config.EVEN_SPLITS takes half of each class from either side of a second
+    label: half of the deaths, and half of the survivors, have a sepsis code.
     """
     if isinstance(n_per_class, int):
         n_per_class = {"dev": n_per_class, "test": n_per_class}
@@ -50,10 +52,9 @@ def make_test_set(
         col = label_fmt.format(o)
         for s, n in n_per_class.items():
             pool = base[(base["split"] == s) & base[col].notna()].sort_values("_item")
-            pos = pool[pool[col] == 1]
-            neg = pool[pool[col] == 0]
-            k = min(n, len(pos), len(neg))
-            pick = pd.concat([pos.sample(k, random_state=seed), neg.sample(k, random_state=seed)])
+            groups = _sampling_groups(pool, o, col)
+            k = min(n * 2 // len(groups), *(len(g) for g in groups))
+            pick = pd.concat([g.sample(k, random_state=seed) for g in groups])
             out.append(
                 pd.DataFrame(
                     {
@@ -66,3 +67,12 @@ def make_test_set(
             )
     res = pd.concat(out, ignore_index=True)
     return res.sort_values(["split", "outcome", "item_id"]).reset_index(drop=True)
+
+
+def _sampling_groups(pool: pd.DataFrame, outcome: str, label: str) -> list[pd.DataFrame]:
+    """The groups that give equal numbers of stays: the two classes, or four for a split outcome."""
+    classes = [pool[pool[label] == 1], pool[pool[label] == 0]]
+    if outcome not in EVEN_SPLITS:
+        return classes
+    second = EVEN_SPLITS[outcome]
+    return [c[c[second] == v] for c in classes for v in (1, 0)]

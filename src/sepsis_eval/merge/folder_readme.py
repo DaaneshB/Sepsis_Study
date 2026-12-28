@@ -105,7 +105,9 @@ def write_readme(
     )
     lines += [
         "",
-        f"PPV and NPV at prevalence: {rates}. evidence_found_rate: share of quoted "
+        f"PPV and NPV at prevalence: {rates}. Death has none, because half of its notes in each "
+        "class have a sepsis code, far more than in the cohort: read the overall death scores as "
+        "scores for that mix, and use the table with vs without sepsis. evidence_found_rate: share of quoted "
         "answers whose quote is in the note (hidden with any of its counts, the blanks or "
         "the unquoted answers 1-10).",
         "",

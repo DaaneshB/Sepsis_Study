@@ -170,7 +170,7 @@ def test_build_test_set_writes_once_with_the_agreed_settings(real, monkeypatch):
     make = sampling.make_test_set
     monkeypatch.setattr(sampling, "make_test_set", lambda c, **k: seen.update(k) or make(c, **k))
     _run_all({}, STEP="build_test_set")
-    assert seen == {"n_per_class": {"dev": 50, "test": 200}, "dev_frac": 0.30, "seed": 2027}
+    assert seen == {"n_per_class": {"dev": 50, "test": 400}, "dev_frac": 0.30, "seed": 2027}
     assert list(real["tables"]) == ["test_set_v1"] and real["gpu"] is False
     assert "PARTITION BY subject_id" in real["sql"][0] and "cohort_v2" in real["sql"][0]
     assert "CONCAT('2027:', CAST(hadm_id AS STRING))" in real["sql"][0]

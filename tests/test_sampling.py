@@ -39,6 +39,15 @@ def test_balanced_per_outcome_and_split():
         assert g.nunique() == 1  # positives == negatives
 
 
+def test_deaths_and_survivors_are_split_evenly_by_sepsis():
+    cohort = _cohort(2000)
+    ts = make_test_set(cohort, {"dev": 10, "test": 40}, 0.3, seed=11)
+    d = ts[ts["outcome"] == "death"].merge(cohort[["item_id", "label_sepsis"]], on="item_id")
+    counts = d.groupby(["split", "label", "label_sepsis"]).size()
+    assert counts["dev"].tolist() == [5] * 4 and counts["test"].tolist() == [20] * 4
+    assert ts.groupby(["split", "outcome"]).size()["test"].tolist() == [80] * 4
+
+
 def test_each_stay_in_one_split():
     ts = make_test_set(_cohort(), {"dev": 5, "test": 15}, 0.3, seed=11)
     assert ts.groupby("item_id")["split"].nunique().max() == 1

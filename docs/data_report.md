@@ -6,7 +6,7 @@
 
 - The cohort has 331,731 adult stays from 145,871 patients.
 - Every outcome is rare. The most common, sepsis, is in 4.8% of stays.
-- Every outcome still has enough positives for the planned test set of 200 and dev set of 50.
+- Every outcome still has enough positives for the planned test set of 400 and dev set of 50.
 - 45% of blood cultures have no stay id, so the bloodstream infection label links those by draw time.
 
 ## Linkage
@@ -70,11 +70,13 @@ Counts are hospital stays, so a patient with several stays counts more than once
 
 | Measure | Result |
 |---|---|
-| Note length, median | 9,830 characters |
-| Note length, 25th to 75th percentile | 7,456 to 12,833 characters |
+| Note length, median | About 9,850 characters |
+| Note length, 25th to 75th percentile | About 7,500 to 12,800 characters |
 | Notes under 1,000 characters | 31 |
 | Notes over 60,000 characters | <11 |
 | Stays followed by death within 30 days | 9,068 (2.8%) of the stays that ended alive |
+
+BigQuery estimates the note-length percentiles, so they change slightly on each run.
 
 ## Data quality
 

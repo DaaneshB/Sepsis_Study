@@ -10,6 +10,10 @@ OUTCOMES: tuple[str, ...] = ("bsi", "sepsis", "septic_shock", "death")
 # B: the question on a summary that the same model writes first.
 ARMS: tuple[str, ...] = ("A", "B")
 
+# Death is compared with and without sepsis, and few survivors have a sepsis code. Half of each
+# death class in the test set therefore comes from stays with one, and half from stays without.
+EVEN_SPLITS: dict[str, str] = {"death": "label_sepsis"}
+
 # Row marker for the Arm B summary itself.
 SUMMARY_OUTCOME = "__summary__"
 

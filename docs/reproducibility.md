@@ -42,11 +42,11 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 ## 3. Build the test set
 
-**Do this once.** Every model must read the same notes. First settle the test-set design under [Still open](#still-open).
+**Do this once.** Every model must read the same notes.
 
 1. Set `STEP = "build_test_set"` and choose **Run all**.
 
-**Check:** each outcome shows 50 and 50 for dev, and 200 and 200 for test.
+**Check:** each outcome shows 50 and 50 for dev, and 400 and 400 for test. Every death cell in the second table shows 25 for dev and 200 for test.
 
 ## 4. Settle the prompts on dev
 
@@ -140,11 +140,12 @@ The notebook already holds these values. **Don't change them.**
 | Seed | 2027 |
 | Share of stays set aside for dev | 0.30 |
 | Dev notes per outcome | 50 positive and 50 negative |
-| Test notes per outcome | 200 positive and 200 negative |
+| Test notes per outcome | 400 positive and 400 negative |
+| Death | In each class, half of the stays have a sepsis code and half do not |
 
 - Prompts and settings are chosen on dev only.
 - The test split is scored once. Its numbers are the reported ones.
-- Septic shock has the fewest positives: 2,870 with one stay per patient. That is enough.
+- Septic shock has the fewest positives: 2,870 with one stay per patient. About 2,000 of those are in the test share, which is enough.
 
 ## Where each run is recorded
 
@@ -200,12 +201,11 @@ A shared count must be 0 or at least 11. The merge applies this rule by itself.
 
 ## Still open
 
-**Decide before `build_test_set`, because the test set is built once:**
+**Ask the mentor before the results are shared:**
 
 | Question | Why it matters |
 |---|---|
-| Should half of the death negatives have a sepsis code? | Deaths are compared with and without sepsis. Only about 7 of the 200 survivors would have a sepsis code, so the small-count rule would hide that comparison |
-| Is 200 positive and 200 negative enough for the patient groups? | In tests on invented results, most race, age, and insurance tables had a count of 1 to 10 and were hidden. A larger test set hides fewer |
+| May a table show a rate when it hides the count of 1 to 10 behind it? | In a simulation with 400 notes per class, a model that is right 90% of the time had its race, age, and insurance tables hidden almost every time. A good model makes few mistakes, so its counts are small |
 
 **Build before the reported run:**
 

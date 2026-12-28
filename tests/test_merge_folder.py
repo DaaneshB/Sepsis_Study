@@ -82,7 +82,7 @@ def test_merge_writes_fairness_and_cut_note_tables(done, tmp_path):
         tmp_path,
         item_attributes=attrs,
         n_boot=0,
-        prevalence={"sepsis": 0.2},
+        prevalence={"sepsis": 0.2, "death": 0.1},
         log=quiet,
     )
     out = res["path"]
@@ -96,6 +96,9 @@ def test_merge_writes_fairness_and_cut_note_tables(done, tmp_path):
     shown = m[(m["outcome"] == "sepsis") & m["reported"]]
     assert shown["ppv_at_prevalence"].notna().all()
     assert m[m["outcome"] == "bsi"]["ppv_at_prevalence"].isna().all()
+    assert (
+        m[m["outcome"] == "death"]["ppv_at_prevalence"].isna().all()
+    )  # its mix is not the cohort's
 
 
 def test_death_strata_refuse_missing_sepsis_labels(done):

@@ -39,9 +39,10 @@ The folders in steps 6 and 7 are inside `src/sepsis_eval/`. Everything runs from
 
 - **Contaminant rule.** I count a common skin commensal as a bloodstream infection only when it grew in two separate cultures and an antibiotic was started. One positive culture is often contamination.
 - **One stay per patient.** I draw the test set from one random stay per patient, so no patient is in both the dev and test sets.
-- **200 positive and 200 negative notes per outcome.** With 100 positives, the small-count rule would hide any recall above 0.89.
+- **400 positive and 400 negative notes per outcome.** The small-count rule hides a score with 1 to 10 mistakes behind it. With 400 positives, it can show a recall up to 0.97. With 200, it would stop at 0.94.
+- **Deaths split evenly by sepsis code.** Only about 3% of survivors have one. Without the split, a comparison of death with and without sepsis would be hidden. The overall death scores describe this mix, not all hospital stays.
 - **Three models added.** Qwen2.5-7B is the main model, with Llama-3.1-8B and Mistral-7B as comparisons. I added Gemma 4 12B, MedGemma 2 E4B, and gpt-oss-20b.
-- **Ethnicity is not compared separately yet.** MIMIC keeps it in the race field. Hispanic and Latino patients are 5.3% of stays, so about 21 of 400 test notes. Groups under 30 notes are merged, so they count in "Other or unknown".
+- **Ethnicity is not compared separately yet.** MIMIC keeps it in the race field. Hispanic and Latino patients are 5.3% of stays, so about 42 of 800 test notes per outcome. A group that small would nearly always have a count of 1 to 10, which hides the whole race table. They count in "Other or unknown".
 - **Blank answers count as wrong.** A model that gives no usable answer did not find the outcome.
 - **Counts of 1 to 10 are never shared.** The merge step also hides any number that would let such a count be worked out.
 
