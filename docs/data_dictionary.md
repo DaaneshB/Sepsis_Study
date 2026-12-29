@@ -21,7 +21,7 @@
 | `sex` | STRING | hosp.patients, column `gender` | As recorded, `F` or `M` | Fairness group |
 | `race` | STRING | hosp.admissions | As recorded. Also holds ethnicity | `src/sepsis_eval/fairness/` groups it as White, Black, or Other or unknown. Hispanic, Latino, and Asian patients are in the last group |
 | `insurance` | STRING | hosp.admissions | As recorded | `src/sepsis_eval/fairness/` groups it as Medicare, Medicaid, or Private or other. A missing value is in the last group |
-| `admission_type` | STRING | hosp.admissions | As recorded | For the exploratory analysis |
+| `admission_type` | STRING | hosp.admissions | As recorded | Not used in the study |
 | `died_within_30d_after` | INT64, 0 or 1 | hosp.patients, column `dod` | Died 0 to 30 days after a discharge alive | Context only, not an outcome |
 
 The full code lists and the contaminant rule are in [`cohort_definition.md`](cohort_definition.md).

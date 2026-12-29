@@ -45,6 +45,8 @@ flowchart TB
     SQL["sql/01 to 05<br/>cohort and four labels"] --> COH[("cohort_v2<br/>one row per stay")]
     COH -->|"one random stay per patient"| SAM["STEP = build_test_set<br/>seeded, balanced, dev and test"]
     SAM --> TS[("test_set_v1<br/>frozen, never rebuilt")]
+    TS --> EXP["STEP = explore<br/>describes the notes, totals only"]
+    COH --> EXP
     TS --> N1
     COH -->|"notes"| N1
     subgraph N1["STEP = run_models, once per model"]
@@ -64,7 +66,7 @@ flowchart TB
     classDef code fill:#ffffff,stroke:#555,color:#222
     classDef open fill:#e8f1fb,stroke:#2f6db3,color:#222
     class COH,TS,OUT,RUN tab
-    class SQL,SAM,V,A,B,N2 code
+    class SQL,SAM,EXP,V,A,B,N2 code
     class RES open
     style N1 fill:#f6f6f6,stroke:#555,color:#222
 ```
@@ -72,11 +74,10 @@ flowchart TB
 Red cylinders are tables in the `sepsis` dataset. White boxes are code in this repo.
 
 **Not built yet:**
-1. The Step 5 exploration.
-2. The robustness edits, with their flips and F1 drops.
-3. The LangTest suite.
-4. The gaps for specificity, error rates, and calibration, and a separate comparison by ethnicity.
-5. The masking of death wording in the notes.
+1. The robustness edits, with their flips and F1 drops.
+2. The LangTest suite.
+3. The gaps for specificity, error rates, and calibration, and a separate comparison by ethnicity.
+4. The masking of death wording in the notes.
 
 ## Which code does what
 
@@ -86,6 +87,7 @@ Each folder in `src/sepsis_eval/` does one job. The notebook calls them in this 
 |---|---|---|
 | `config/` | Study design, model list, and the settings of one run | All |
 | `cohort/` | BigQuery queries and the test set | 4 and 6 |
+| `explore/` | Tables that describe the notes, with small counts hidden | 5 |
 | `notes/` | Note versions: outcome sections removed, demographic swaps | 6 and 7 |
 | `llm/` | Prompts, model loading, answer parsing, health check | 6 |
 | `runs/`, `storage/` | Ask the models, save the answers, resume after a disconnect | 6 |

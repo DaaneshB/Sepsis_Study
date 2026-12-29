@@ -76,3 +76,21 @@ def _sampling_groups(pool: pd.DataFrame, outcome: str, label: str) -> list[pd.Da
         return classes
     second = EVEN_SPLITS[outcome]
     return [c[c[second] == v] for c in classes for v in (1, 0)]
+
+
+def check_test_set(test_set: pd.DataFrame, cohort: pd.DataFrame, n_per_class: dict) -> None:
+    """Stop before a wrong test set is saved, because it is saved only once.
+
+    Every class must have its full number of stays, and an outcome in config.EVEN_SPLITS must have
+    half of each class on either side of its second label.
+    """
+    for (outcome, split), rows in test_set.groupby(["outcome", "split"]):
+        want = n_per_class[split]
+        sizes = rows["label"].value_counts()
+        if sizes.get(0, 0) != want or sizes.get(1, 0) != want:
+            raise ValueError(f"{outcome}, {split}: a class does not have {want} stays")
+        if outcome in EVEN_SPLITS:
+            second = cohort.set_index(cohort["item_id"].astype(str))[EVEN_SPLITS[outcome]]
+            halves = rows.groupby(["label", rows["item_id"].map(second)]).size()
+            if len(halves) != 4 or (halves != want // 2).any():
+                raise ValueError(f"{outcome}, {split}: not split evenly by {EVEN_SPLITS[outcome]}")

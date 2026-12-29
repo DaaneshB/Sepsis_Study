@@ -13,8 +13,8 @@ Each Colab step uses `notebooks/sepsis_eval.ipynb`. Set `STEP` in the first code
 | 1 | 2 | `STEP = "demo"` | First | CPU |
 | 2 | 2 | `STEP = "test_connection"` | After the demo | CPU |
 | 3 | 3 | `sql/01` to `sql/05`, then `STEP = "check_data"` | After the connection works | CPU |
-| 4 | 4 | Explore the notes. **Not built yet** | Before any model run | CPU |
-| 5 | 6 | `STEP = "build_test_set"` | Once, before any model run | CPU |
+| 4 | 6 | `STEP = "build_test_set"` | Once, before any model run | CPU |
+| 5 | 4 | `STEP = "explore"` | After the test set, before any model run | CPU |
 | 6 | 6 | `STEP = "run_models"`, `SPLIT = "dev"` | After the test set | **GPU** |
 | 7 | 6 | `STEP = "run_models"`, `SPLIT = "test"` | Once, after the prompts are final | **GPU** |
 | 8 | 6 and 7 | `STEP = "merge_results"` | After every model finishes | CPU |
@@ -46,9 +46,15 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 1. Set `STEP = "build_test_set"` and choose **Run all**.
 
-**Check:** each outcome shows 50 and 50 for dev, and 400 and 400 for test. Every death cell in the second table shows 25 for dev and 200 for test.
+**Check:** each outcome shows 50 and 50 for dev, and 400 and 400 for test. Every death cell in the second table shows 25 for dev and 200 for test. A wrong test set is stopped before it is saved.
 
-## 4. Settle the prompts on dev
+## 4. Explore the notes
+
+1. Set `STEP = "explore"` and choose **Run all**. Paste the Hugging Face **read** token when asked. It loads the tokenizers, not the models.
+
+**Check:** the first row of the first table has 331,731 stays, and the tables show no count of 1 to 10.
+
+## 5. Settle the prompts on dev
 
 1. Choose **Runtime → Change runtime type → A100 or L4**.
 2. **Pilot:** set `STEP = "run_models"`, `SPLIT = "dev"`, `MODELS = ["qwen2.5-7b"]`, and `LIMIT = 50`. Choose **Run all**.
@@ -60,7 +66,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 **Check:** `complete` is True for all six models.
 
-## 5. Run every model on test
+## 6. Run every model on test
 
 1. Commit and push every change. Results from uncommitted code are never final.
 2. Choose **Runtime → Disconnect and delete runtime**. **The old machine keeps the old code**, so a push alone changes nothing there.
@@ -71,7 +77,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 **If Colab disconnects:** choose **Run all** again with the same settings. Saved answers are skipped. Never run the same model in two tabs.
 
-## 6. Score the models and compare groups
+## 7. Score the models and compare groups
 
 1. Set `STEP = "merge_results"` and `SPLIT = "test"`. Choose **Run all** on a CPU runtime.
 2. Read the `README` in the results folder. It says whether the merge is final.
@@ -207,11 +213,11 @@ A shared count must be 0 or at least 11. The merge applies this rule by itself.
 |---|---|
 | May a table show a rate when it hides the count of 1 to 10 behind it? | In a simulation with 400 notes per class, a model that is right 90% of the time had its race, age, and insurance tables hidden almost every time. A good model makes few mistakes, so its counts are small |
 
-**Build before the reported run:**
+**Finish before the reported run:**
 
 | Item | State |
 |---|---|
-| Step 5: explore the notes, and check the outcome headings on real ones | Not built |
+| Step 5: descriptive statistics report | Built, and waits for the first run of `STEP = "explore"` |
 | Robustness edits, with flips and F1 drops | Not built |
 | Biggest gaps for specificity, error rates, and calibration | Not built |
 | LangTest suite | Not built. The pass marks in `config/study.py` are the guide's examples, to confirm with the mentor |

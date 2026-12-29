@@ -17,9 +17,18 @@ from sepsis_eval import colab, demo, storage
 from sepsis_eval.cohort import bigquery, sampling
 from sepsis_eval.llm import huggingface
 
+from .test_explore import raw_counts
+
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "sepsis_eval.ipynb"
-REAL_STEPS = ["test_connection", "check_data", "build_test_set", "run_models", "merge_results"]
+REAL_STEPS = [
+    "test_connection",
+    "check_data",
+    "build_test_set",
+    "explore",
+    "run_models",
+    "merge_results",
+]
 
 
 def _code_cells():
@@ -168,6 +177,10 @@ def test_check_data_runs_the_two_total_queries_only(real, shown, capsys):
 def test_build_test_set_writes_once_with_the_agreed_settings(real, monkeypatch):
     seen = {}
     make = sampling.make_test_set
+    tasks, _ = demo.make_fake_tasks(n_items=6000)  # enough stays for 400 of each class
+    wide = tasks.pivot(index="item_id", columns="outcome", values="label")
+    cohort = wide.add_prefix("label_").reset_index()
+    monkeypatch.setattr(bigquery, "run_sql", lambda c, sql: real["sql"].append(sql) or cohort)
     monkeypatch.setattr(sampling, "make_test_set", lambda c, **k: seen.update(k) or make(c, **k))
     _run_all({}, STEP="build_test_set")
     assert seen == {"n_per_class": {"dev": 50, "test": 400}, "dev_frac": 0.30, "seed": 2027}
@@ -176,6 +189,20 @@ def test_build_test_set_writes_once_with_the_agreed_settings(real, monkeypatch):
     assert "CONCAT('2027:', CAST(hadm_id AS STRING))" in real["sql"][0]
     with pytest.raises(AssertionError, match="overwritten"):
         _run_all({}, STEP="build_test_set")
+
+
+def test_explore_shows_totals_and_never_note_text(real, shown, capsys, monkeypatch):
+    monkeypatch.setattr(
+        bigquery, "run_sql", lambda client, sql: real["sql"].append(sql) or raw_counts()
+    )
+    monkeypatch.setattr(
+        huggingface, "load_tokenizers", lambda specs: {s.key: OSError() for s in specs}
+    )
+    _run_all({}, STEP="explore")
+    assert real["sql"] == [(ROOT / "sql" / "08_explore.sql").read_text(encoding="utf-8")]
+    assert real["gpu"] is False and not real["tables"]
+    printed = capsys.readouterr().out
+    assert "## Patients and outcomes" in printed and "Invented discharge note" not in printed
 
 
 def test_pilot_full_run_and_merge_in_one_session(real):

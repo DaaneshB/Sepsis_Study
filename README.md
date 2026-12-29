@@ -25,13 +25,13 @@ Each model answers twice: from the full note (Arm A), and from its own summary o
 | Task 1 | Approvals and data rules | | [Compliance page](docs/compliance.md) |
 | Steps 1 to 3 | Get access, connect Colab to BigQuery | `src/sepsis_eval/colab.py` | [Architecture](docs/architecture.md), [setup guide](docs/setup.md), [reproducibility guide](docs/reproducibility.md) |
 | Step 4 | Build the cohort and four labels | [`sql/`](sql/) | [Cohort definition](docs/cohort_definition.md), [data dictionary](docs/data_dictionary.md), [data report](docs/data_report.md) |
-| Step 5 | Explore the notes | Not started | Not started: exploration notebook section, descriptive statistics report |
+| Step 5 | Explore the notes | [`sql/08_explore.sql`](sql/08_explore.sql), `explore/` | The Step 5 section of the notebook. Not started: descriptive statistics report, which needs the first run |
 | Task 5 | Review the literature | | Not started: annotated bibliography, review talk, gap assessment |
 | Step 6 | Run the models, then score them | `llm/`, `runs/`, `metrics/`, `merge/`. The robustness edits are not built | Not started: four benchmarks, which need the model runs |
 | Step 7 | Compare patient groups | `notes/swaps/`, `fairness/`. Partly built: see below | Not started: LangTest fairness suite |
 | Share | Write up the study | | Not started: poster, manuscript |
 
-The folders in steps 6 and 7 are inside `src/sepsis_eval/`. Everything runs from one notebook, [`notebooks/sepsis_eval.ipynb`](notebooks/sepsis_eval.ipynb).
+The folders in steps 5 to 7 are inside `src/sepsis_eval/`. Everything runs from one notebook, [`notebooks/sepsis_eval.ipynb`](notebooks/sepsis_eval.ipynb).
 
 **Step 7 so far:** the scores of each group, the recall gap, the positive-rate gap, and a demographic swap test. The gaps for specificity, error rates, and calibration are not built. Neither is LangTest.
 

@@ -183,5 +183,18 @@ def compute_dtype_for(spec: ModelSpec) -> str:
     return f"{spec.quant}-{'bf16' if _bf16_ok(torch) else 'fp16'}"
 
 
+def load_tokenizers(specs) -> dict:
+    """{model key: tokenizer}, without the weights. One that fails to load is replaced by its error."""
+    from transformers import AutoTokenizer
+
+    out = {}
+    for spec in specs:
+        try:
+            out[spec.key] = AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision)
+        except Exception as e:  # noqa: BLE001 - one missing licence must not stop the others
+            out[spec.key] = e
+    return out
+
+
 def load_model(spec: ModelSpec) -> BaseModel:
     return HFModel(spec)
