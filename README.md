@@ -83,10 +83,9 @@ python scripts/check_repo_safety.py
 
 ## Before every push
 
-1. The repo page on GitHub says **Private**.
-2. `git status` is clean.
-3. `python scripts/check_repo_safety.py` passes.
-4. `python scripts/check_history.py --all HEAD` passes.
+1. `git status` is clean.
+2. `python scripts/check_repo_safety.py` passes.
+3. `python scripts/check_history.py --all HEAD` passes.
 
 ## If MIMIC data is ever committed
 
