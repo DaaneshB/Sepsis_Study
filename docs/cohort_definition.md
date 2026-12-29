@@ -2,7 +2,7 @@
 
 *Task 3 hand-in. Counts from `sepsis.cohort_v2`, built 12-23-2026. To reproduce them, run `sql/01` to `sql/05`, then `sql/06_check_all.sql`.*
 
-One row is one hospital stay. Counts of 1 to 10 are shown as "<11".
+One row is one hospital stay.
 
 ## Who is included
 
@@ -49,4 +49,4 @@ The test set is drawn from one random stay per patient. The last column shows ho
 - **Cultures with no stay id.** 279,602 of 627,404 blood cultures (45%) have no `hadm_id`. Each one is linked to a stay if it was drawn between ED arrival, or admission, and discharge. A culture outside every stay is not used. How many positives this adds is not counted yet.
 - **No diagnosis codes.** 128 stays have none. They count as negative for sepsis and septic shock.
 - **Sepsis labels are billing codes.** The optional check against `mimiciv_3_1_derived.sepsis3` has not been run.
-- **Death fields.** The death flag and the time of death disagree in <11 stays. The flag and the discharge location disagree in 352 stays. The label uses the flag.
+- **Death fields.** The death flag and the time of death disagree in 8 stays. The flag and the discharge location disagree in 352 stays. The label uses the flag.

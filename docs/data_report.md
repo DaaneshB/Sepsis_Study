@@ -73,7 +73,7 @@ Counts are hospital stays, so a patient with several stays counts more than once
 | Note length, median | About 9,850 characters |
 | Note length, 25th to 75th percentile | About 7,500 to 12,800 characters |
 | Notes under 1,000 characters | 31 |
-| Notes over 60,000 characters | <11 |
+| Notes over 60,000 characters | 1 |
 | Stays followed by death within 30 days | 9,068 (2.8%) of the stays that ended alive |
 
 BigQuery estimates the note-length percentiles, so they change slightly on each run.
@@ -82,7 +82,7 @@ BigQuery estimates the note-length percentiles, so they change slightly on each 
 
 - **Missing stay ids.** 279,602 of 627,404 blood cultures have no `hadm_id`. The cohort links them by draw time.
 - **Missing codes.** 128 stays have no diagnosis codes and count as negative for sepsis.
-- **Death fields.** The death flag and the time of death disagree in <11 stays. The flag and the discharge location disagree in 352.
+- **Death fields.** The death flag and the time of death disagree in 8 stays. The flag and the discharge location disagree in 352.
 - **Codes are not a clinical diagnosis.** The sepsis labels come from billing codes, which can miss cases that a clinician would call sepsis.
 
 The rules behind each number are in [`cohort_definition.md`](cohort_definition.md).
