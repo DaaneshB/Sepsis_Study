@@ -1,6 +1,6 @@
 # Set up the research environment
 
-*Task 2 hand-in: environment setup guide. Updated 12-28-2026.*
+*Task 2 hand-in: environment setup guide.*
 
 **Start here:** do section 1 now. PhysioNet must grant access before section 2 works.
 

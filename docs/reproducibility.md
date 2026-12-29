@@ -1,6 +1,6 @@
 # Reproduce the results
 
-*Task 2 hand-in: reproducibility guide. Updated 12-28-2026. Some items are still open: see the end.*
+*Task 2 hand-in: reproducibility guide. Some items are still open: see the end.*
 
 This guide is for a researcher with their own PhysioNet credential.
 

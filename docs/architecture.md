@@ -1,6 +1,6 @@
 # Infrastructure architecture
 
-*Task 2 hand-in: architecture diagram. Updated 12-28-2026.*
+*Task 2 hand-in: architecture diagram.*
 
 One rule shapes this design. **MIMIC data stays in BigQuery and the Colab session. Only code and totals leave.**
 

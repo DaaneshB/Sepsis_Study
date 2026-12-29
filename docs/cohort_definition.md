@@ -1,6 +1,6 @@
 # Cohort definition
 
-*Task 3 hand-in. Counts from `sepsis.cohort_v2`, built 12-23-2026. To reproduce them, run `sql/01` to `sql/05`, then `sql/06_check_all.sql`.*
+*Task 3 hand-in. Counts from `sepsis.cohort_v2`. To reproduce them, run `sql/01` to `sql/05`, then `sql/06_check_all.sql`.*
 
 One row is one hospital stay.
 

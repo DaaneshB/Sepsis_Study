@@ -1,6 +1,6 @@
 # Data characterization report
 
-*Task 3 hand-in: data characterization report. Made 12-23-2026. Counts are from `sepsis.cohort_v2`. Patient and note counts come from `sql/07_data_report.sql`.*
+*Task 3 hand-in: data characterization report. Counts are from `sepsis.cohort_v2`. Patient and note counts come from `sql/07_data_report.sql`.*
 
 ## Main points
 

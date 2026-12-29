@@ -1,6 +1,6 @@
 # Descriptive statistics report
 
-*Task 4 hand-in: descriptive statistics of the notes. Made 12-28-2026 from `STEP = "explore"` in the notebook. BigQuery estimates the medians and percentiles, so they change slightly on each run.*
+*Task 4 hand-in: descriptive statistics of the notes. Made from `STEP = "explore"` in the notebook. BigQuery estimates the medians and percentiles, so they change slightly on each run.*
 
 ## Main points
 
