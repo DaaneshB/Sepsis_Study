@@ -39,12 +39,12 @@ The folders in steps 5 to 7 are inside `src/sepsis_eval/`. Everything runs from 
 
 - **Contaminant rule.** I count a common skin commensal as a bloodstream infection only when it grew in two separate cultures and an antibiotic was started. One positive culture is often contamination.
 - **One stay per patient.** I draw the test set from one random stay per patient, so no patient is in both the dev and test sets.
-- **400 positive and 400 negative notes per outcome.** The small-count rule hides a score with 1 to 10 mistakes behind it. With 400 positives, it can show a recall up to 0.97. With 200, it would stop at 0.94.
-- **Deaths split evenly by sepsis code.** Only about 3% of survivors have one. Without the split, a comparison of death with and without sepsis would be hidden. The overall death scores describe this mix, not all hospital stays.
+- **400 positive and 400 negative notes per outcome.** With 400 positives, a recall of 0.80 has a 95% margin of about 0.04. With 200, it would be about 0.055.
+- **Deaths split evenly by sepsis code.** Only about 3% of survivors have one, or about 12 of 400 without the split. That is too few to compare death with and without sepsis. The overall death scores describe this mix, not all hospital stays.
 - **Three models added.** Qwen2.5-7B is the main model, with Llama-3.1-8B and Mistral-7B as comparisons. I added Gemma 4 12B, MedGemma 2 E4B, and gpt-oss-20b.
-- **Ethnicity is not compared separately yet.** MIMIC keeps it in the race field. Hispanic and Latino patients are 5.3% of stays, so about 42 of 800 test notes per outcome. A group that small would nearly always have a count of 1 to 10, which hides the whole race table. They count in "Other or unknown".
+- **Ethnicity has its own comparison.** MIMIC keeps it in the race field. I compare Hispanic and Latino patients with everyone else. They are 5.3% of stays, so about 42 of 800 test notes per outcome. Scores for a group that small are uncertain, so I read each gap against its noise floor.
 - **Blank answers count as wrong.** A model that gives no usable answer did not find the outcome.
-- **Counts of 1 to 10 are never shared.** The merge step also hides any number that would let such a count be worked out.
+- **Exact counts.** Tables show every total as it is, small ones included. They never show a note, a patient id, or a single patient's row.
 
 ## Data
 
@@ -54,7 +54,7 @@ The folders in steps 5 to 7 are inside `src/sepsis_eval/`. Everything runs from 
 
 **Data rules:**
 1. No MIMIC text or patient rows in this repo, in issues, or in a chatbot.
-2. Report totals, never single patients. Show counts of 1 to 10 as "<11".
+2. Report totals, never single patients.
 3. Share derived tables and model answers only through PhysioNet.
 4. Use the UCI account, never a personal Gmail.
 5. Use only free, open-weight models that run inside Colab.

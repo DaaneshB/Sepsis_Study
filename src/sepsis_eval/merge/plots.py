@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ..config import MIN_CELL, MODELS  # noqa: E402
+from ..config import MODELS  # noqa: E402
 
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
@@ -30,12 +30,12 @@ def model_color(key: str) -> str:
 
 
 def calibration_figure(bins_by_model: dict, title: str, path: Path):
-    """Predicted against observed rate, per model. Bins with fewer than 11 notes are left out."""
+    """Predicted against observed rate, per model."""
     fig, ax = plt.subplots(figsize=PANEL_SIZE, dpi=150)
     ax.plot([0, 1], [0, 1], color=GRID, linewidth=1.5, linestyle="--")
     _style(ax, title, "Predicted probability", "Observed rate")
     for key, bins in bins_by_model.items():
-        pts = [b for b in bins if b["n"] >= MIN_CELL]
+        pts = [b for b in bins if b["n"]]
         if not pts:
             continue
         ax.plot(
@@ -57,7 +57,7 @@ def calibration_figure(bins_by_model: dict, title: str, path: Path):
         ax.text(
             0.5,
             0.5,
-            "No bin holds 11 or more notes",
+            "No answer has a probability",
             ha="center",
             color=TEXT2,
             fontsize=9,
@@ -122,17 +122,13 @@ def metric_bars(metrics: pd.DataFrame, metric: str, path: Path, title: str):
 
 
 def pvalue_heatmap(pairs: pd.DataFrame, models: list[str], title: str, path: Path):
-    """Adjusted McNemar p-values, model by model. A withheld or banded one shows as text."""
+    """Adjusted McNemar p-values, model by model."""
     n = len(models)
     mat = np.full((n, n), np.nan)
-    bands = {}
     for r in pairs.itertuples():
         if r.model_a in models and r.model_b in models:
             i, j = models.index(r.model_a), models.index(r.model_b)
-            if isinstance(r.p_holm, str):
-                bands[(max(i, j), min(i, j))] = r.p_holm
-            else:
-                mat[max(i, j), min(i, j)] = r.p_holm
+            mat[max(i, j), min(i, j)] = r.p_holm
     fig, ax = plt.subplots(figsize=(1.0 * n + 2.2, 0.9 * n + 1.6), dpi=150)
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list(
         "seq", ["#0d4f9e", "#257de0", "#9cc4f2", "#eef4fc"]
@@ -154,8 +150,6 @@ def pvalue_heatmap(pairs: pd.DataFrame, models: list[str], title: str, path: Pat
                     fontsize=8,
                     color="white" if mat[i, j] < 0.01 else TEXT,
                 )
-            elif (i, j) in bands:
-                ax.text(j, i, bands[(i, j)], ha="center", va="center", fontsize=7, color=TEXT2)
     ax.set_xticks(range(n))
     ax.set_yticks(range(n))
     ax.set_xticklabels(models, rotation=45, ha="right", fontsize=8, color=TEXT2)

@@ -8,17 +8,15 @@ import pandas as pd
 
 
 def word_histogram(table: pd.DataFrame, path: str | Path) -> Path:
-    """Draw the "Words per note" table. A hidden bar stays empty and gets a mark."""
+    """Draw the "Words per note" table."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    counts = pd.to_numeric(table["Notes"].str.replace(",", ""), errors="coerce")
+    counts = table["Notes"].str.replace(",", "").astype(int)
     fig, ax = plt.subplots(figsize=(8, 4), dpi=150)
-    ax.bar(range(len(table)), counts.fillna(0), width=0.92, color="#257de0")
-    for i in counts.index[counts.isna()]:
-        ax.text(i, 0, "hidden", rotation=90, ha="center", va="bottom", fontsize=7, color="#666666")
+    ax.bar(range(len(table)), counts, width=0.92, color="#257de0")
     first_words = table["Words"].str.split(" ").str[0]
     labels = [w + "+" if "more" in t else w for w, t in zip(first_words, table["Words"])]
     ax.set_xticks(range(len(table)), labels, rotation=45, ha="right", fontsize=8)

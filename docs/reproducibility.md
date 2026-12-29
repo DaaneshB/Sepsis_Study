@@ -52,7 +52,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 1. Set `STEP = "explore"` and choose **Run all**. Paste the Hugging Face **read** token when asked. It loads the tokenizers, not the models.
 
-**Check:** the first row of the first table has 331,731 stays, and the tables show no count of 1 to 10. They match the [descriptive statistics report](notes_report.md).
+**Check:** the first row of the first table has 331,731 stays. The tables match the [descriptive statistics report](notes_report.md).
 
 ## 5. Settle the prompts on dev
 
@@ -73,7 +73,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 3. Set `STEP = "run_models"`, `SPLIT = "test"`, `MODELS = "all"`, and `LIMIT = None`.
 4. Choose **Run all** on an A100 or L4. Use the same GPU type for every model.
 
-**Check:** `complete` is True for all six models. Some counts in that table can be 1 to 10, so it stays in Colab.
+**Check:** `complete` is True for all six models.
 
 **If Colab disconnects:** choose **Run all** again with the same settings. Saved answers are skipped. Never run the same model in two tabs.
 
@@ -82,7 +82,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 1. Set `STEP = "merge_results"` and `SPLIT = "test"`. Choose **Run all** on a CPU runtime.
 2. Read the `README` in the results folder. It says whether the merge is final.
 3. If it is final, set `SAVE_TO_DRIVE = True` and choose **Run all** again. Without this, Colab deletes the folder when it closes. The copy goes to `My Drive/sepsis_results` and holds totals only.
-4. Compare the tables with the reported ones. Skip every row where `reported` is False.
+4. Compare the tables with the reported ones.
 5. For GitHub, copy only the `.md` files and the plots into `docs/results/`. The data-leak guard blocks every `.csv` file.
 
 **Check:** each metric is within 0.02 of the reported value.
@@ -165,19 +165,11 @@ Each session writes one row to `sepsis.llm_runs_v1`:
 
 Results from uncommitted code or an unpinned model are never final.
 
-## What the merge hides
+## What the merge writes
 
-A shared count must be 0 or at least 11. The merge applies this rule by itself.
+Totals only. Counts are exact, small ones included. It stops if a table has a column of note text, note ids, or model answers.
 
-| Output | Hidden when |
-|---|---|
-| One cell: a model, outcome, arm, and note version | Any count behind it is 1 to 10. The whole cell is withheld |
-| ROC and precision-recall curves | Always, because their steps are patient counts. AUROC and AUPRC bars replace them |
-| A McNemar row, with its p-value | One of its four counts is 1 to 10, or either side is withheld |
-| AUROC, AUPRC, Brier, and calibration of one score | A class has 1 to 10 notes without a probability |
-| Death by sepsis, and patient groups | A small count in one group hides the metrics of every group. `fairness/group_sizes.csv` still shows how many notes each group has |
-
-**Share one final results folder per test set.** Two folders on the same notes can be subtracted to reveal a small count. A merge is final only with all six models, all four outcomes, both arms, and all six note versions.
+**Report one final results folder per test set.** Then every reported number comes from the same merge. A merge is final only with all six models, all four outcomes, both arms, and all six note versions.
 
 ## What can be shared
 
@@ -206,12 +198,6 @@ A shared count must be 0 or at least 11. The merge applies this rule by itself.
 | `older swap rules` | Run each model again. Only the changed notes are asked |
 
 ## Still open
-
-**Ask the mentor before the results are shared:**
-
-| Question | Why it matters |
-|---|---|
-| May a table show a rate when it hides the count of 1 to 10 behind it? | In a simulation with 400 notes per class, a model that is right 90% of the time had its race, age, and insurance tables hidden almost every time. A good model makes few mistakes, so its counts are small |
 
 **Finish before the reported run:**
 

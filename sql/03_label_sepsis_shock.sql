@@ -27,7 +27,6 @@ FROM sepsis.stays_v1 AS s
 LEFT JOIN flags AS f ON f.hadm_id = s.hadm_id;
 
 -- CHECK (run on its own). shock_without_sepsis must be 0.
--- If no_icd_codes is 1 to 10, report it as "<11".
 SELECT COUNT(*) AS stays, SUM(label_sepsis) AS sepsis, SUM(label_septic_shock) AS septic_shock,
 	COUNTIF(label_septic_shock = 1 AND label_sepsis = 0) AS shock_without_sepsis,
 	COUNTIF(has_icd_codes = 0) AS no_icd_codes

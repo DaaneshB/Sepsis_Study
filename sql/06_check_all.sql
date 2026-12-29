@@ -1,4 +1,4 @@
--- All cohort checks in one table. Totals only: a count of 1 to 10 shows as "<11".
+-- All cohort checks in one table. Totals only.
 WITH one_stay AS (
 	SELECT * FROM sepsis.cohort_v2
 	QUALIFY ROW_NUMBER() OVER (
@@ -50,6 +50,6 @@ counts AS (
 	UNION ALL SELECT 24, 'one stay per patient: septic shock', SUM(label_septic_shock) FROM one_stay
 	UNION ALL SELECT 25, 'one stay per patient: died', SUM(label_death) FROM one_stay
 )
-SELECT row_no, item, IF(n BETWEEN 1 AND 10, '<11', CAST(n AS STRING)) AS total
+SELECT row_no, item, n AS total
 FROM counts
 ORDER BY row_no;

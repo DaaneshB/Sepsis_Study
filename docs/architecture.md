@@ -19,7 +19,7 @@ flowchart LR
     end
     HF["Hugging Face Hub<br/>open model weights"]
     GH["GitHub, private repo<br/>code, SQL, docs, tests on invented data"]
-    RES["Shared results<br/>totals only, counts 1 to 10 withheld"]
+    RES["Shared results<br/>totals only"]
     LAP["Laptop<br/>code and invented data only"]
     HF -->|"weights, download only"| CO
     GH -->|"code"| CO
@@ -76,7 +76,7 @@ Red cylinders are tables in the `sepsis` dataset. White boxes are code in this r
 **Not built yet:**
 1. The robustness edits, with their flips and F1 drops.
 2. The LangTest suite.
-3. The gaps for specificity, error rates, and calibration, and a separate comparison by ethnicity.
+3. The gaps for specificity, error rates, and calibration.
 4. The masking of death wording in the notes.
 
 ## Which code does what
@@ -87,7 +87,7 @@ Each folder in `src/sepsis_eval/` does one job. The notebook calls them in this 
 |---|---|---|
 | `config/` | Study design, model list, and the settings of one run | All |
 | `cohort/` | BigQuery queries and the test set | 4 and 6 |
-| `explore/` | Tables that describe the notes, with small counts hidden | 5 |
+| `explore/` | Tables that describe the notes | 5 |
 | `notes/` | Note versions: outcome sections removed, demographic swaps | 6 and 7 |
 | `llm/` | Prompts, model loading, answer parsing, health check | 6 |
 | `runs/`, `storage/` | Ask the models, save the answers, resume after a disconnect | 6 |
@@ -122,5 +122,5 @@ Use the versioned names. The unversioned `mimiciv_hosp` and `mimiciv_icu` return
 1. **One identity.** BigQuery and Colab run under a UCI account. A real step first asks BigQuery which account is signed in. It stops unless the account ends in `@uci.edu`.
 2. **A data-leak guard.** `scripts/check_repo_safety.py` runs before each commit and again in GitHub Actions. It blocks data files, notebook outputs, and access tokens. It also blocks a file with 50 or more MIMIC-style ids, and warns from 5.
 3. **Open-weight models only.** They run inside Colab.
-4. **Totals only.** Every shared table withholds counts of 1 to 10, and any cell that would reveal one by subtraction.
+4. **Totals only.** The merge stops if a results table has a column of note text, note ids, or model answers.
 5. **Versioned tables.** A derived table is never overwritten. A change creates the next version, such as `cohort_v3`.

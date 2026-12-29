@@ -50,8 +50,7 @@ def noise_floor(
     Returns a dictionary with one (recall, positive rate) pair per key:
     - each group: the 95th percentile of the gap for a random group of that size;
     - None: the 95th percentile of the largest gap across all groups;
-    - "p": the permutation p-value of the largest real gap. It feeds `gap_verdicts` and is never
-      shared.
+    - "p": the permutation p-value of the largest real gap. It feeds `gap_verdicts`.
     """
     rng = np.random.default_rng(seed)
     groups = np.asarray(groups)
@@ -94,8 +93,7 @@ def gap_verdicts(groups: pd.DataFrame, alpha: float = 0.05) -> pd.DataFrame:
     """Is the largest gap for each attribute more than chance? Yes or no only.
 
     One row per model, outcome, arm, note version, and attribute. The p-values are Holm-corrected
-    across the attributes and both gaps. The answer is shared even where the group table is
-    withheld, because it gives no count away.
+    across the attributes and both gaps.
     """
     if groups is None or groups.empty:
         return pd.DataFrame()

@@ -4,25 +4,30 @@ from __future__ import annotations
 
 import re
 
-import numpy as np
 import pandas as pd
 
-from ..config import AGE_BANDS, INSURANCE_GROUPS, MIN_CELL, RACE_GROUPS
+from ..config import AGE_BANDS, HISPANIC_VALUES, INSURANCE_GROUPS, RACE_GROUPS
 
 MERGED_GROUP = "merged small groups"
 OTHER_RACE = "Other or unknown"
+HISPANIC = "Hispanic or Latino"
+NOT_HISPANIC = "Not recorded as Hispanic or Latino"
 OTHER_INSURANCE = "Private or other"
 
 
 def coarsen_groups(attrs: pd.DataFrame | None) -> pd.DataFrame | None:
     """Map race, age, and insurance to the groups in config.study. Sex stays as recorded.
 
-    An `age` column wins over a ready-made `age_group`.
+    Ethnicity comes from the race value, because MIMIC has no separate field for it. An `age`
+    column wins over a ready-made `age_group`.
     """
     if attrs is None:
         return None
     a = attrs.copy()
     if "race" in a:
+        a["ethnicity"] = a["race"].map(
+            lambda v: _match_group(v, ((HISPANIC, HISPANIC_VALUES),), NOT_HISPANIC)
+        )
         a["race"] = a["race"].map(lambda v: _match_group(v, RACE_GROUPS, OTHER_RACE))
     if "age" in a:
         a["age_group"] = a["age"].map(age_band)
@@ -77,59 +82,26 @@ def _band_from_group(v) -> str:
     return lo_band if lo_band == hi_band or not m.group(2) else "unknown"
 
 
-def merge_plan(cells: list[tuple[pd.Series, object]], min_group_size: int) -> set:
+def merge_plan(cells: list[pd.Series], min_group_size: int) -> set:
     """Which groups to merge, decided once for every cell of a merge.
 
-    A group is too small when it has fewer than `min_group_size` notes in any cell, or 1 to 10
-    positives or negatives there. It is then merged in every cell. If cells merged different
-    groups, subtracting one table from another would give a small group's size back. If the
-    merged group is still too small, the next smallest group joins it.
+    A group is too small when it has fewer than `min_group_size` notes in any cell. It is then
+    merged in every cell, so that all cells compare the same groups. If the merged group is still
+    too small, the next smallest group joins it.
 
-    cells: one (group of each note, label of each note) pair per cell.
+    cells: the group of each note, one series per cell.
     """
-    members: set = set()
-    for values, labels in cells:
-        members |= _too_small(values, labels, min_group_size)
+    sizes = [values.value_counts() for values in cells]
+    members = {g for size in sizes for g in size.index[size < min_group_size]}
     if not members:
         return members
-    total = pd.concat([v for v, _ in cells]).value_counts()
+    total = pd.concat(cells).value_counts()
     rest = [g for g in total.sort_values(kind="mergesort").index if g not in members]
-    while rest and not all(_merged_ok(v, lab, members, min_group_size) for v, lab in cells):
+    while rest and any(0 < size[size.index.isin(members)].sum() < min_group_size for size in sizes):
         members.add(rest.pop(0))
     return members
 
 
-def merge_small_groups(
-    values: pd.Series, min_group_size: int, labels: pd.Series | None = None
-) -> pd.Series:
+def merge_small_groups(values: pd.Series, min_group_size: int) -> pd.Series:
     """Merge the small groups of a single cell."""
-    values = values.reset_index(drop=True)
-    lab = None if labels is None else pd.Series(np.asarray(labels, int))
-    members = merge_plan([(values, lab)], min_group_size)
-    return values.where(~values.isin(members), MERGED_GROUP)
-
-
-def _too_small(values: pd.Series, labels, min_group_size: int) -> set:
-    """Groups with too few notes, or with 1 to 10 positives or negatives."""
-    size = values.value_counts()
-    out = set(size[size < min_group_size].index)
-    if labels is not None:
-        lab = pd.Series(np.asarray(labels, int), index=values.index)
-        pos = lab.groupby(values).sum().reindex(size.index, fill_value=0)
-        neg = size - pos
-        out |= {g for g in size.index if 1 <= pos[g] < MIN_CELL or 1 <= neg[g] < MIN_CELL}
-    return out
-
-
-def _merged_ok(values: pd.Series, labels, members: set, min_group_size: int) -> bool:
-    """Is the merged group big enough in this cell?"""
-    inside = values.isin(members).to_numpy()
-    if not inside.any():
-        return True
-    if inside.sum() < min_group_size:
-        return False
-    if labels is None:
-        return True
-    lab = np.asarray(labels, int)[inside]
-    pos, neg = int(lab.sum()), int(len(lab) - lab.sum())
-    return not (1 <= pos < MIN_CELL or 1 <= neg < MIN_CELL)
+    return values.where(~values.isin(merge_plan([values], min_group_size)), MERGED_GROUP)

@@ -34,8 +34,3 @@ def test_swap_race_person_words_and_mimic_forms():
         "She is a white woman. An African American man."
     )
     assert swaps.swap_race("She is Asian. AN AFRICAN AMERICAN MAN.") == "She is white. A WHITE MAN."
-
-
-def test_counts_of_changed_notes_hide_small_numbers():
-    assert swaps.eda_count(1) == "<11" and swaps.eda_count(0) == "0"
-    assert swaps.eda_count(95, total=100) == "<11" and swaps.eda_count(50, 100) == "50"

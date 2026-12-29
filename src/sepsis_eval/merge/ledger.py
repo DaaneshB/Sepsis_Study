@@ -1,6 +1,6 @@
 """Allow only one shared results folder per split.
 
-Two folders on the same notes can be subtracted to reveal a small count. The ledger is a small
+This keeps the reported numbers from coming out of two different merges. The ledger is a small
 JSON file next to the shared folders. It holds the fingerprint of the final folder for each
 split and refuses a different one.
 """
@@ -20,8 +20,8 @@ from ..runs.status import expected_key_set
 def fingerprint(manifests: dict, item_attributes, **settings) -> dict:
     """What a results folder was made from: the test set, the runs, the code, and every setting.
 
-    It holds hashes and settings, no data. The merge code is part of it, because a change to the
-    privacy rules makes a different folder.
+    It holds hashes and settings, no data. The merge code is part of it, because a change to it can
+    change the numbers.
     """
     cfgs = [m["config"] for m in manifests.values()]
     first = cfgs[0] if cfgs else {}
@@ -111,9 +111,9 @@ def _keys_hash(manifest: dict) -> str | None:
 
 
 def _code_hash() -> str:
-    """A hash of the code that scores the answers and decides what to hide."""
+    """A hash of the code that scores the answers."""
     package = Path(__file__).resolve().parents[1]
-    files = [package / "small_cells.py", package / "config" / "study.py"]
+    files = [package / "config" / "study.py"]
     for folder in ("merge", "metrics", "fairness"):
         files += sorted((package / folder).rglob("*.py"))
     h = hashlib.sha256()

@@ -22,11 +22,7 @@ def expected_key_set(manifest: dict) -> set | None:
 
 
 def run_status(store: RunStore, run_ids: list[str] | None = None) -> pd.DataFrame:
-    """One row per run: how many answers it has, and whether it is complete.
-
-    Keep this table in Colab. `expected` and `answered` include how many notes each swap changed,
-    which can be 1 to 10.
-    """
+    """One row per run: how many answers it has, and whether it is complete."""
     manifests = store.manifests(run_ids)
     if not manifests:
         return pd.DataFrame(

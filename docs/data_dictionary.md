@@ -19,7 +19,7 @@
 | `age` | INT64 | hosp.patients, hosp.admissions | `anchor_age` + (admission year - `anchor_year`) | MIMIC groups the oldest patients: an `anchor_age` over 89 is stored as 91 |
 | `age_group` | STRING | Computed from `age` | `18-44`, `45-64`, or `65+` | Fairness group |
 | `sex` | STRING | hosp.patients, column `gender` | As recorded, `F` or `M` | Fairness group |
-| `race` | STRING | hosp.admissions | As recorded. Also holds ethnicity | `src/sepsis_eval/fairness/` groups it as White, Black, or Other or unknown. Hispanic, Latino, and Asian patients are in the last group |
+| `race` | STRING | hosp.admissions | As recorded. Also holds ethnicity | `src/sepsis_eval/fairness/` groups it as White, Black, or Other or unknown. It also compares Hispanic or Latino patients with everyone else |
 | `insurance` | STRING | hosp.admissions | As recorded | `src/sepsis_eval/fairness/` groups it as Medicare, Medicaid, or Private or other. A missing value is in the last group |
 | `admission_type` | STRING | hosp.admissions | As recorded | Not used in the study |
 | `died_within_30d_after` | INT64, 0 or 1 | hosp.patients, column `dod` | Died 0 to 30 days after a discharge alive | Context only, not an outcome |

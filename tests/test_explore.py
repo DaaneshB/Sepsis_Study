@@ -1,11 +1,10 @@
-"""Step 5 tables: the numbers are right, and no small count can be read or worked out."""
+"""Step 5 tables: the numbers are right, small ones included."""
 
 from __future__ import annotations
 
 import pandas as pd
 
 from sepsis_eval import explore
-from sepsis_eval.explore.tables import SMALL, WITHHELD, hide_small
 
 LABELS = ("bsi", "sepsis", "septic_shock", "death")
 
@@ -45,31 +44,19 @@ def test_rates_and_order():
     assert t["Group"].drop_duplicates().tolist() == ["All", "Sex", "Race"]
 
 
-def test_a_small_count_hides_the_next_smallest_row_too():
-    t = explore.make_tables(raw_counts())["Patients and outcomes"].set_index("Value")
-    assert t.loc["M", "Septic shock"] == SMALL and t.loc["F", "Septic shock"] == WITHHELD
-    assert t.loc["Asian", "Stays"] == SMALL and t.loc["Black", "Stays"] == WITHHELD
-    # No outcome of a group with a hidden size is shown.
-    assert (t.loc[["Asian", "Black"], ["Sepsis", "Death in hospital"]] == WITHHELD).all().all()
-    assert t.loc["White", "Sepsis"] == "140 (20.0%)"
-
-
-def test_a_count_that_leaves_a_few_stays_is_withheld():
-    text = hide_small(pd.Series([695, 200, 90]), pd.Series([700, 300, 200]))
-    assert text.tolist() == [WITHHELD, "200", WITHHELD]
-
-
-def test_other_tables_hide_small_counts():
+def test_small_counts_are_exact():
     tables = explore.make_tables(raw_counts())
-    assert tables["Words per note"]["Notes"].tolist() == [WITHHELD, "975", SMALL]
+    t = tables["Patients and outcomes"].set_index("Value")
+    assert t.loc["M", "Septic shock"] == "5 (1.2%)" and t.loc["Asian", "Stays"] == "8"
+    assert t.loc["Asian", "Sepsis"] == "5 (62.5%)"
+    assert tables["Words per note"]["Notes"].tolist() == ["20", "975", "5"]
     assert tables["Words per note"]["Words"].tolist()[-1] == "5,000 or more"
-    assert tables["Data quality"]["Count"].tolist() == ["0", SMALL]
+    assert tables["Data quality"]["Count"].tolist() == ["0", "7"]
     says = tables["Give-away words"]
-    assert says["Notes that say it"].tolist() == ["80 (80.0%)", SMALL] * 4
+    assert says["Notes that say it"].tolist() == ["80 (80.0%)", "3 (0.3%)"] * 4
     course = tables["Note length and structure by first service"]["Has a hospital course"]
-    assert course.tolist() == [WITHHELD, WITHHELD, WITHHELD]
-    markdown = explore.as_markdown(tables)
-    assert markdown.count("## ") == 6 and "| 5 |" not in markdown
+    assert course.tolist() == ["996 (99.6%)", "696 (99.4%)", "300 (100.0%)"]
+    assert explore.as_markdown(tables).count("## ") == 6
 
 
 def test_histogram_is_saved(tmp_path):
@@ -91,8 +78,8 @@ def test_note_checks():
         dev, test, {"a": _Words(), "b": OSError("gated")}, {"a": 50, "b": 50}, cap=40
     )
     limits, sections = checks.values()
-    assert limits.loc[0].tolist() == ["a", "168", "50", SMALL, "about 70"]
+    assert limits.loc[0].tolist() == ["a", "168", "50", "4", "68"]
     assert limits.loc[1, "Over it"] == "not counted: OSError"
     found = dict(zip(sections["Section"], sections.iloc[:, 1]))
-    assert found["Discharge Disposition"] == f"all but {SMALL}"
-    assert found["Discharge Condition"] == "0 (0.0%)" and found["None of them"] == SMALL
+    assert found["Discharge Disposition"] == "95 (95.0%)"
+    assert found["Discharge Condition"] == "0 (0.0%)" and found["None of them"] == "5 (5.0%)"

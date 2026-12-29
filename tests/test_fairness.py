@@ -25,7 +25,12 @@ def test_coarse_groups():
     assert list(c["insurance"]) == ["Medicare", "Medicaid", "Private or other", "Private or other"]
     assert "age" not in c
     odd = pd.DataFrame({"race": ["HISPANIC/LATINO - WHITE", "SOUTH AFRICAN", "NON-WHITE"]})
-    assert set(fairness.coarsen_groups(odd)["race"]) == {"Other or unknown"}
+    odd = fairness.coarsen_groups(odd)
+    assert set(odd["race"]) == {"Other or unknown"}
+    assert list(odd["ethnicity"] == "Hispanic or Latino") == [True, False, False]
+    assert set(c["ethnicity"]) == {"Not recorded as Hispanic or Latino"}
+    # Ethnicity is worked out, so it is never asked of the cohort table.
+    assert set(config.FAIRNESS_GROUP_COLUMNS) - set(config.COHORT_GROUP_COLUMNS) == {"ethnicity"}
     ready = pd.DataFrame({"age_group": ["18-29", "70-79", "40-49", "65+"]})
     assert list(fairness.coarsen_groups(ready)["age_group"]) == ["18-44", "65+", "unknown", "65+"]
 
@@ -43,13 +48,6 @@ def test_fairness_gaps_and_noise_floor():
     merged = fairness.merge_small_groups(pd.Series(["x"] * 40 + ["z"] * 35 + ["y"] * 3), 30)
     assert set(merged) == {"x", fairness.MERGED_GROUP}
     assert (merged == fairness.MERGED_GROUP).sum() == 38
-    # a big group with 1-10 positives is merged too, since it would withhold the cell
-    vals = pd.Series(["x"] * 60 + ["w"] * 60 + ["v"] * 60)
-    lab = pd.Series([1] * 30 + [0] * 30 + [1] * 5 + [0] * 55 + [1] * 30 + [0] * 30)
-    m2 = fairness.merge_small_groups(vals, 30, lab)
-    assert "w" not in set(m2) and fairness.MERGED_GROUP in set(m2)
-    pos = lab[m2 == fairness.MERGED_GROUP].sum()
-    assert pos == 0 or pos >= 11
 
 
 def test_fairness_groups_are_sized_on_scored_notes_and_gaps_follow_blank_policy():
@@ -142,15 +140,12 @@ def test_gap_verdicts_are_holm_corrected():
     assert _holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
 
 
-def test_group_sizes_hide_a_whole_attribute_with_a_small_group():
-    sex = pd.DataFrame(
-        {"outcome": "bsi", "attribute": "sex", "stratum": ["sex=F", "sex=M"], "n": [210, 190]}
-    )
+def test_group_sizes_are_exact():
     race = pd.DataFrame(
         {"outcome": "bsi", "attribute": "race", "stratum": ["race=a", "race=b"], "n": [392, 8]}
     )
-    sizes = fairness.group_sizes([sex, race, pd.DataFrame()])
-    assert sizes["n_notes"].tolist() == [210, 190, "hidden", "hidden"]
+    sizes = fairness.group_sizes([race, pd.DataFrame()])
+    assert sizes["n_notes"].tolist() == [392, 8]
     assert list(sizes.columns) == ["outcome", "attribute", "stratum", "n_notes"]
 
 

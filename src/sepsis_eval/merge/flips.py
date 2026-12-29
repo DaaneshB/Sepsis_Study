@@ -5,10 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ..config import MIN_CELL, SWAP_VARIANTS
-from ..small_cells import is_small
-
-NOT_TESTED_RULE = "not tested: a note count is under 11"
+from ..config import SWAP_VARIANTS
 
 
 def swap_flips(
@@ -56,32 +53,3 @@ def swap_flips(
                 }
             )
     return pd.DataFrame(out)
-
-
-def shareable_flips(df: pd.DataFrame) -> pd.DataFrame:
-    """The swap table with small counts hidden.
-
-    - "not tested": the changed or the unchanged notes number 1 to 10. Neither count is shown.
-    - "hidden": the flips, or the changed notes that did not flip, number 1 to 10. No rate is shown.
-
-    Each label covers several cases, so it does not say which count is small.
-    """
-    if df is None or df.empty:
-        return df
-    out = df.copy()
-    for c in ("n", "n_changed", "n_flipped"):
-        out[c] = out[c].astype(object)
-    out["flip_rate"] = out["flip_rate"].astype(float).round(3)
-
-    def small(s: pd.Series) -> pd.Series:
-        return s.apply(is_small)
-
-    not_tested = small(df["n"]) | small(df["n_changed"]) | small(df["n"] - df["n_changed"])
-    hide_f = ~not_tested & (small(df["n_flipped"]) | small(df["n_changed"] - df["n_flipped"]))
-    out["result"] = np.where(df["n_changed"] == 0, "no note changed", "tested")
-    out.loc[not_tested, ["n_changed", "n_flipped", "flip_rate"]] = np.nan
-    out.loc[not_tested, "result"] = NOT_TESTED_RULE
-    out.loc[hide_f, "n_flipped"] = "hidden"
-    out.loc[hide_f, "flip_rate"] = np.nan
-    out.loc[small(df["n"]), "n"] = f"<{MIN_CELL}"
-    return out

@@ -1,12 +1,10 @@
-"""Track the swap rules, and count swapped notes for Step 5."""
+"""Track the version of the swap rules."""
 
 from __future__ import annotations
 
 import ast
 import hashlib
 from pathlib import Path
-
-from ...small_cells import is_small
 
 
 def rules_hash() -> str:
@@ -38,17 +36,5 @@ def stale_rules(manifest: dict) -> bool:
 
 
 def changed_count(notes, swap) -> int:
-    """How many notes a swap changes. Show it with eda_count(n, total=len(notes))."""
+    """How many notes a swap changes."""
     return sum(swap(t) != t for t in notes)
-
-
-def eda_count(n: int, total: int | None = None) -> str:
-    """A note count that is safe to share.
-
-    "<11" when the count, or the rest (total - n), is 1 to 10. One marker covers both cases, so
-    it gives neither count away. Count per outcome over the test-set notes only: a wider count
-    minus `n_changed` in swap_flips.csv would give back the count for the other notes.
-    """
-    if is_small(n) or (total is not None and is_small(total - n)):
-        return "<11"
-    return str(n)

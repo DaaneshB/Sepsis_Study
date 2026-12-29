@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from sepsis_eval import merge, runs
 from sepsis_eval.config import RunConfig, get_model
 from sepsis_eval.demo import FakeModel, make_fake_tasks
@@ -110,18 +108,3 @@ def test_models_with_different_number_formats_are_flagged(tmp_path):
         runs.run_model(cfg, tasks, store, model=FakeModel(cfg.model), log=quiet)
     rep, _ = merge.validate(store, store.list_runs())
     assert rep.ok and any("number formats ['bf16', 'fp16']" in w for w in rep.warnings)
-
-
-def test_unknown_small_cell_policy_leaves_no_folder(tmp_path):
-    tasks, _ = make_fake_tasks(40, seed=9)
-    store = LocalStore(tmp_path / "runs")
-    runs.run_model(
-        RunConfig(model_key="qwen2.5-7b", split="test"),
-        tasks,
-        store,
-        model=FakeModel(get_model("qwen2.5-7b")),
-        log=quiet,
-    )
-    with pytest.raises(ValueError, match="small_cells"):
-        merge.merge(store, store.list_runs(), tmp_path / "out", small_cells="nope", log=quiet)
-    assert not (tmp_path / "out").exists()

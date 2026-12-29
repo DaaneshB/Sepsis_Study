@@ -12,7 +12,6 @@ This page records what allows this project to use MIMIC data, and the rules it f
 | PhysioNet credentialed account | Active |
 | Data use agreement, MIMIC-IV v3.1 | BigQuery access granted |
 | Data use agreement, MIMIC-IV-Note v2.2 | BigQuery access granted |
-| CHOC or UCI ethics review (IRB) determination | To confirm with the mentor |
 | Colab Pro on the UCI account for MIMIC notes | Approved |
 | Health AI Developer Foundations terms, for MedGemma 2 | Accepted on Hugging Face |
 
@@ -30,8 +29,8 @@ MIMIC-IV and MIMIC-IV-Note are deidentified records from Beth Israel Deaconess M
 | No MIMIC data on GitHub | `scripts/check_repo_safety.py` runs before each commit and in GitHub Actions |
 | No notes or model answers in a chatbot | Project rule. Only code, column names, error messages, and totals may be shared |
 | Open-weight models only, run inside Colab | The model list in `src/sepsis_eval/config/panel.py`. No outside API is used |
-| No counts of 1 to 10 in shared results | `src/sepsis_eval/merge/privacy/` withholds them |
-| Unsure what a rule allows | Ask the mentor before acting |
+| No single patients in shared results | `src/sepsis_eval/merge/records.py` stops a results table that has note text, ids, or model answers |
+| Unsure what a rule allows | Ask mentor before acting |
 | No attempt to identify a patient | Project rule, required by the data use agreement |
 | Derived data is shared only through PhysioNet | Project rule. See [`reproducibility.md`](reproducibility.md) |
 

@@ -1,8 +1,4 @@
-"""Choose which figures a results folder gets.
-
-ROC and precision-recall curves are never drawn, because their steps are patient counts. Bars
-of AUROC and AUPRC with confidence intervals take their place.
-"""
+"""Choose which figures a results folder gets."""
 
 from __future__ import annotations
 
@@ -26,20 +22,16 @@ BARS = (
 def write_figures(
     answers: pd.DataFrame, table: pd.DataFrame, pairs: pd.DataFrame, folder: Path, blank_policy: str
 ) -> None:
-    """Draw every figure. `table` and `pairs` are the shareable versions."""
+    """Draw every figure."""
     for (outcome, arm, variant), g in answers.groupby(["outcome", "arm", "variant"], sort=False):
         tag = f"{outcome}_arm{arm}" + ("" if variant == "original" else f"_{variant}")
         title = f"{outcome} · {ARM_NAMES[arm]}"
-        shown = _same_cell(table, outcome, arm, variant)
-        shown = set(shown.loc[shown["calibration_plot"].astype(bool), "model"])
-        bins = {
-            m: _calibration_bins(g[g["model_key"] == m], blank_policy) for m in MODELS if m in shown
-        }
+        models = [m for m in MODELS if m in set(g["model_key"])]
+        bins = {m: _calibration_bins(g[g["model_key"] == m], blank_policy) for m in models}
         if bins:
             plots.calibration_figure(
                 bins, f"Calibration · {title} (self-reported)", folder / f"calibration_{tag}.png"
             )
-        models = [m for m in MODELS if m in set(g["model_key"])]
         tests = _same_cell(pairs, outcome, arm, variant)
         if len(models) > 1 and not tests.empty:
             plots.pvalue_heatmap(tests, models, f"McNemar · {title}", folder / f"mcnemar_{tag}.png")

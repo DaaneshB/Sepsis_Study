@@ -1,8 +1,7 @@
 """All metrics for one cell: one model, outcome, arm, and note version.
 
 Two probabilities are scored: the model's own 0-100 number ("self"), and the probability it
-put on the label digit ("token"). Some counts are returned only so that the merge can decide
-what to hide. They are never shared.
+put on the label digit ("token").
 """
 
 from __future__ import annotations
@@ -64,37 +63,25 @@ def cell_metrics(
         "n_neg": int(n - y.sum()),
         "parse_rate": float(parsed.mean()) if n else float("nan"),
         "n_unparsed": int((~parsed).sum()),
-        "n_unparsed_pos": int((~parsed & (y == 1)).sum()),
-        "n_unparsed_neg": int((~parsed & (y == 0)).sum()),
     }
     counted = parsed if blank_policy == "exclude" else np.ones(n, bool)
     c = confusion(y[counted], pred[counted])
     out.update(c)
     out["blank_policy"] = blank_policy
     out.update(label_metrics(c))
-    # Which of tp, fp, fn, and tn each note is in.
-    answer = np.where(np.isnan(pred), 1 - y, pred).astype(int)
-    masks = {
-        "tp": counted & (answer == 1) & (y == 1),
-        "fp": counted & (answer == 1) & (y == 0),
-        "fn": counted & (answer == 0) & (y == 1),
-        "tn": counted & (answer == 0) & (y == 0),
-    }
     for name, prob in (("self", ps), ("token", pt)):
-        out.update(_probability_metrics(name, y, prob, masks, blank_policy))
+        out.update(_probability_metrics(name, y, prob, blank_policy))
     if "evidence_found" in df:
         out.update(_evidence_metrics(df["evidence_found"], parsed))
     if "note_truncated" in df:
         out["n_truncated"] = int(df["note_truncated"].fillna(False).astype(bool).sum())
-        out["n_whole"] = n - out["n_truncated"]
-    out["n_parsed"] = int(parsed.sum())
     out["gate_passed"] = bool(n) and out["parse_rate"] >= gate
     if n_boot:
         out.update(bootstrap_cis(y, pred, ps, pt, parsed, blank_policy, n_boot, seed))
     return out
 
 
-def _probability_metrics(name: str, y, prob, masks: dict, blank_policy: str) -> dict:
+def _probability_metrics(name: str, y, prob, blank_policy: str) -> dict:
     out = {}
     ys, ss = score_for_auc(y, prob, blank_policy)
     out[f"auroc_{name}"] = auroc(ys, ss)
@@ -105,13 +92,6 @@ def _probability_metrics(name: str, y, prob, masks: dict, blank_policy: str) -> 
     out[f"brier_{name}"] = cal["brier"]
     out[f"ece_{name}"] = cal["ece"]
     out[f"n_prob_{name}"] = int(answered.sum())
-    out[f"n_noprob_{name}_pos"] = int((~answered & (y == 1)).sum())
-    out[f"n_noprob_{name}_neg"] = int((~answered & (y == 0)).sum())
-    # Models often use only a few probability values, such as 90 and 10. AUROC, AUPRC, Brier,
-    # and ECE together can then be solved for these counts, so the merge checks each one.
-    for cell, mask in masks.items():
-        out[f"n_{cell}_noprob_{name}"] = int((mask & ~answered).sum())
-        out[f"n_{cell}_withprob_{name}"] = int((mask & answered).sum())
     return out
 
 

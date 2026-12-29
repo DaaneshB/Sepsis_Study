@@ -7,7 +7,6 @@ note version, or all models for one Arm A against Arm B comparison.
 from __future__ import annotations
 
 import itertools
-import uuid
 
 import numpy as np
 import pandas as pd
@@ -80,10 +79,7 @@ def _compare(a: pd.Series, b: pd.Series, name_a: str, name_b: str) -> dict:
 
 
 def concordant_counts(ca, cb) -> dict:
-    """Notes that both sides got right, and notes that both got wrong.
-
-    Used only to decide what to hide: accuracy and the discordant counts together give these back.
-    """
+    """Notes that both sides got right, and notes that both got wrong."""
     ca, cb = np.asarray(ca, bool), np.asarray(cb, bool)
     return {"n_both_right": int((ca & cb).sum()), "n_both_wrong": int((~ca & ~cb).sum())}
 
@@ -96,19 +92,13 @@ def _with_difference(rows: list[dict], a: str, b: str) -> pd.DataFrame:
 
 
 def add_holm(fam: list[dict]) -> list[dict]:
-    """Add Holm-adjusted p-values to one family of tests, and return it.
-
-    `_fam` names the family. The privacy step uses it to find rows whose adjusted p depends on a
-    hidden one.
-    """
+    """Add Holm-adjusted p-values to one family of tests, and return it."""
     if not fam:
         return fam
     adj = metrics.holm_adjusted({str(i): r["p_raw"] for i, r in enumerate(fam)})
     rej = metrics.holm_bonferroni({str(i): r["p_raw"] for i, r in enumerate(fam)})
-    fam_id = uuid.uuid4().hex[:8]
     for i, r in enumerate(fam):
         r["p_holm"] = adj[str(i)]
         r["significant_adj_0.05"] = rej[str(i)]
         r["family_size"] = len(fam)
-        r["_fam"] = fam_id
     return fam

@@ -17,7 +17,7 @@ FROM sepsis.stays_v1 AS s
 JOIN `physionet-data.mimiciv_3_1_hosp.admissions` AS a ON a.hadm_id = s.hadm_id
 JOIN `physionet-data.mimiciv_3_1_hosp.patients` AS p ON p.subject_id = a.subject_id;
 
--- CHECK (run on its own). The two "disagree" counts should be small. Report 1 to 10 as "<11".
+-- CHECK (run on its own). The two "disagree" counts should be small.
 SELECT COUNT(*) AS stays, SUM(label_death) AS died_in_hospital,
 	COUNTIF(label_death != has_deathtime) AS disagree_deathtime,
 	COUNTIF(label_death != discharged_died) AS disagree_discharge_location

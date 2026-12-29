@@ -5,8 +5,6 @@ from __future__ import annotations
 import pandas as pd
 
 from ..notes.sections import OUTCOME_SECTIONS, removed_share, split_sections
-from ..small_cells import is_small
-from .tables import SMALL
 
 
 def check_test_notes(
@@ -38,18 +36,11 @@ def _long_notes(notes: pd.Series, tokenizers: dict, limits: dict, cap: int) -> p
             row
             | {
                 "Longest input": f"{limits[key]:,}",
-                "Over it": _to_ten(int((n > limits[key]).sum())),
-                "Cut": _to_ten(int((n > cap).sum())),
+                "Over it": f"{int((n > limits[key]).sum()):,}",
+                "Cut": f"{int((n > cap).sum()):,}",
             }
         )
     return pd.DataFrame(rows).rename(columns={"Cut": f"Over the study's {cap:,}-token cap"})
-
-
-def _to_ten(n: int) -> str:
-    """Rounded to 10, so that two models' counts do not differ by a small number of notes."""
-    if n == 0:
-        return "0"
-    return SMALL if is_small(n) else f"about {round(n, -1):,}"
 
 
 def _sections(notes: pd.Series) -> pd.DataFrame:
@@ -61,14 +52,6 @@ def _sections(notes: pd.Series) -> pd.DataFrame:
         ("Over half of the note is removed", int((shares > 0.5).sum())),
     ]
     total = len(notes)
-    out = []
-    for name, n in rows:
-        if is_small(n):
-            text = SMALL
-        elif is_small(total - n):
-            text = f"all but {SMALL}"
-        else:
-            text = f"{n:,} ({n / total:.1%})"
-        out.append((name, text))
+    out = [(name, f"{n:,} ({n / total:.1%})") for name, n in rows]
     out.append(("Share of a note that is removed, median", f"{shares.median():.1%}"))
     return pd.DataFrame(out, columns=["Section", f"Of {total:,} dev notes"])

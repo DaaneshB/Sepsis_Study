@@ -1,4 +1,4 @@
-"""The metric tables, before anything is hidden."""
+"""The metric tables."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ def common_items(answers: pd.DataFrame, partial: bool = False) -> tuple[pd.DataF
     """Keep only the notes that every model answered.
 
     For complete runs this changes nothing. For a partial merge, one set of notes is used for every
-    model, outcome, arm, and note version. If n differed between two of them, the labels of the
-    missing notes could be found by subtraction. Returns (answers, whether any were dropped).
+    model, outcome, arm, and note version, so that every score is on the same notes. Returns
+    (answers, whether any were dropped).
     """
     if answers.empty:
         return answers, False
@@ -38,22 +38,6 @@ def common_items(answers: pd.DataFrame, partial: bool = False) -> tuple[pd.DataF
         )
         keep = per_item == n_combos
     return answers[keep].copy(), bool((~keep).any())
-
-
-def shared_cut_flag(answers: pd.DataFrame) -> pd.DataFrame:
-    """One "cut to fit" flag per note and version: true if any model cut it.
-
-    Each tokenizer cuts slightly different notes. The difference between two models' own counts
-    could be 1 to 10.
-    """
-    if "note_truncated" not in answers or answers.empty:
-        return answers
-    answers = answers.copy()
-    cut = answers["note_truncated"].fillna(False).astype(bool)
-    answers["note_truncated"] = cut.groupby([answers["item_id"], answers["variant"]]).transform(
-        "any"
-    )
-    return answers
 
 
 def metrics_table(
@@ -118,8 +102,6 @@ def death_by_sepsis(
         )
     d = rows[rows["outcome"] == "death"].merge(a, on="item_id", how="left")
     if d["label_sepsis"].isna().any():
-        # The two groups must add up to the death cell. Otherwise subtraction would reveal
-        # the notes that were left out.
         raise ValueError(
             "some death notes have no label_sepsis in the item attributes; "
             "fix the cohort table (e.g. COALESCE the sepsis label) and merge "
@@ -139,30 +121,3 @@ def death_by_sepsis(
             }
         )
     return sort_panel(pd.DataFrame(out))
-
-
-def reference_variants(df: pd.DataFrame, model_col: str = "model") -> pd.Series:
-    """True for the one note version whose truncation counts may be shown.
-
-    That is "original" when it was run, else the first version by name.
-    """
-    if df.empty or "variant" not in df:
-        return pd.Series(True, index=df.index)
-    keys = [model_col, "outcome", "arm"]
-    ref = df.groupby(keys)["variant"].transform(
-        lambda v: "original" if "original" in set(v) else sorted(set(v))[0]
-    )
-    return df["variant"] == ref
-
-
-def mark_truncation_hiding(df: pd.DataFrame) -> pd.DataFrame:
-    """Mark the rows whose count of cut notes must stay hidden.
-
-    Two versions of a note are cut in nearly the same places, so the difference of their counts
-    can be 1 to 10. Only the reference version shows its count.
-    """
-    if df.empty or "n_truncated" not in df:
-        return df
-    df = df.copy()
-    df["hide_n_truncated"] = ~reference_variants(df)
-    return df

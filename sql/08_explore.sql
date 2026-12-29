@@ -2,9 +2,6 @@
 -- Reads sepsis.cohort_v2 and sepsis.icd_v1, hosp.services, hosp.admissions, and the two
 -- mimiciv_note tables.
 --
--- These are raw counts, and some are 1 to 10. STEP = "explore" in the notebook hides those before
--- it shows a table (src/sepsis_eval/explore/tables.py).
---
 -- One row per number: part (which table), grp and item (which row), metric (which column).
 
 WITH first_service AS (

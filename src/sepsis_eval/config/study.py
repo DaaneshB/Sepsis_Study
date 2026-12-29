@@ -1,4 +1,4 @@
-"""Study design: outcomes, arms, note versions, patient groups, and the small-cell limit."""
+"""Study design: outcomes, arms, note versions, and patient groups."""
 
 from __future__ import annotations
 
@@ -30,15 +30,16 @@ DATA_SOURCES: tuple[str, ...] = ("fake", "mimic")
 QUANTIZATIONS: tuple[str, ...] = ("4bit", "8bit", "bf16", "native")
 TRUNCATION_POLICIES: tuple[str, ...] = ("head_tail", "head", "tail")
 
-# The smallest patient count that a shared table may show. Counts of 1 to 10 are hidden.
-MIN_CELL = 11
-
-# Patient groups for Step 7. They are fixed here and not in the notebook: two results
-# folders with different groups could be subtracted to reveal a small count.
-FAIRNESS_GROUP_COLUMNS: tuple[str, ...] = ("race", "sex", "age_group", "insurance")
+# Patient groups for Step 7. They are fixed here and not in the notebook, so every results
+# folder compares the same groups. A group with fewer notes than the minimum is merged.
+FAIRNESS_GROUP_COLUMNS: tuple[str, ...] = ("race", "ethnicity", "sex", "age_group", "insurance")
+# The columns of the cohort table that hold them. MIMIC keeps ethnicity in its race field.
+COHORT_GROUP_COLUMNS: tuple[str, ...] = ("race", "sex", "age_group", "insurance")
 FAIRNESS_MIN_GROUP_SIZE = 30
 # (group, prefixes of the MIMIC value). Everything else is "Other or unknown".
 RACE_GROUPS = (("White", ("WHITE", "PORTUGUESE")), ("Black", ("BLACK", "AFRICAN")))
+# Prefixes of the MIMIC race values that count as Hispanic or Latino, as in sql/07_data_report.sql.
+HISPANIC_VALUES = ("HISPANIC", "SOUTH AMERICAN")
 AGE_BANDS = ((18, 44, "18-44"), (45, 64, "45-64"), (65, 200, "65+"))
 # Everything else is "Private or other".
 INSURANCE_GROUPS = (("Medicare", ("MEDICARE",)), ("Medicaid", ("MEDICAID",)))

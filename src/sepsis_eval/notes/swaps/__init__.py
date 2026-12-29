@@ -9,13 +9,12 @@ and known limits of each swap.
 from .age import age_specific_count, swap_age
 from .insurance import swap_insurance
 from .race import swap_race
-from .rules import changed_count, eda_count, rules_hash, stale_rules
+from .rules import changed_count, rules_hash, stale_rules
 from .sex import sex_specific_count, swap_sex
 
 __all__ = [
     "age_specific_count",
     "changed_count",
-    "eda_count",
     "rules_hash",
     "sex_specific_count",
     "stale_rules",

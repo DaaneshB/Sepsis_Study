@@ -1,10 +1,8 @@
-"""Counting answers that change after a swap, and hiding the small counts."""
+"""Counting answers that change after a swap."""
 
 from __future__ import annotations
 
-import collections
 import json
-import re
 
 import numpy as np
 import pandas as pd
@@ -50,73 +48,25 @@ def _run(store, model, variants, tasks):
     )
 
 
-def test_swap_flips_follow_the_11_rule():
-    f = _flip_rows(150, 4)
-    assert f.loc[0, "n_flipped"] == 4 and f.loc[0, "n"] == 200 and f.loc[0, "n_changed"] == 150
-    s = merge.shareable_flips(f)
-    assert s.loc[0, "n_flipped"] == "hidden" and pd.isna(s.loc[0, "flip_rate"])
-    assert s.loc[0, "result"] == "tested"
-    s = merge.shareable_flips(_flip_rows(150, 30))
-    assert s.loc[0, "n_flipped"] == 30 and s.loc[0, "flip_rate"] == 0.15
-    s = merge.shareable_flips(_flip_rows(40, 35))  # 5 changed notes did not flip
-    assert s.loc[0, "n_flipped"] == "hidden" and pd.isna(s.loc[0, "flip_rate"])
-    # one marker for both reasons: with 12 changed notes, "hidden" can't pin 11 flips
-    assert merge.shareable_flips(_flip_rows(12, 11)).loc[0, "n_flipped"] == "hidden"
-    assert merge.shareable_flips(_flip_rows(12, 4)).loc[0, "n_flipped"] == "hidden"
-
-
-def test_swap_flips_keep_note_counts_under_the_rule():
-    for changed in (7, 195):  # 7 changed, or 5 unchanged
-        s = merge.shareable_flips(_flip_rows(changed, 2))
-        assert s.loc[0, "result"] == merge.NOT_TESTED_RULE
-        assert pd.isna(s.loc[0, "n_changed"]) and pd.isna(s.loc[0, "n_flipped"])
-    s = merge.shareable_flips(_flip_rows(11, 2, n=12))  # n of 12: one label, no pin
-    assert s.loc[0, "result"] == merge.NOT_TESTED_RULE
-    s = merge.shareable_flips(_flip_rows(0, 0))
-    assert s.loc[0, "result"] == "no note changed" and s.loc[0, "n_flipped"] == 0
-    s = merge.shareable_flips(_flip_rows(8, 2, n=8))  # tiny merge: n hidden too
-    assert s.loc[0, "n"] == "<11" and pd.isna(s.loc[0, "flip_rate"])
-    # an unfinished swap pass is left out
-    ids = ["f0001", "f0002"]
+def test_swap_flips_are_exact_counts():
+    f = _flip_rows(150, 4).iloc[0]
+    assert (f["n"], f["n_changed"], f["n_flipped"]) == (200, 150, 4)
+    assert f["flip_rate"] == pytest.approx(0.02)
+    none = _flip_rows(0, 0).iloc[0]
+    assert none["n_changed"] == 0 and none["flip_rate"] == 0
+    # An unfinished swap pass is left out.
     rows = pd.DataFrame(
         {
             "model_key": "m",
             "outcome": "sepsis",
             "arm": "A",
-            "item_id": ids,
+            "item_id": ["f0001", "f0002"],
             "pred_label": 1,
             "status": "ok",
             "variant": "original",
         }
     )
     assert merge.swap_flips(rows, {"m": {"swap_sex"}}, set()).empty
-
-
-def test_swap_flips_give_no_hidden_count_back():
-    """Every n up to 60: no shown row narrows a hidden 1-10 count."""
-    rows = [(n, c, f) for n in range(1, 61) for c in range(n + 1) for f in range(c + 1)]
-    df = pd.DataFrame(rows, columns=["n", "n_changed", "n_flipped"]).assign(
-        model="m", outcome="o", arm="A", swap="s"
-    )
-    df["flip_rate"] = df["n_flipped"] / df["n"]
-    s = merge.shareable_flips(df)
-    seen = collections.defaultdict(list)
-    for k, r in zip(
-        zip(
-            s["n"].astype(str), s["n_changed"].astype(str), s["n_flipped"].astype(str), s["result"]
-        ),
-        rows,
-    ):
-        seen[k].append(r)
-    for poss in seen.values():
-        for q in (
-            lambda n, c, f: c,
-            lambda n, c, f: n - c,
-            lambda n, c, f: f,
-            lambda n, c, f: c - f,
-        ):
-            vals = {q(*p) for p in poss}
-            assert not (all(1 <= v <= 10 for v in vals) and len(vals) < 10)
 
 
 def test_every_model_runs_the_swaps(tmp_path):
@@ -200,10 +150,7 @@ def test_swap_rules_are_kept_per_session(tmp_path, monkeypatch):
     assert "older swap rules" in (res["path"] / "README.md").read_text()
     assert not runs.run_status(store)["swap_rules_current"].iloc[0]
     man = json.loads((res["path"] / "manifests" / f"{rid}.json").read_text())
-    assert all(len(x["started_at"]) == 10 for x in man["sessions"])  # dates only
-    for f in (res["path"] / "manifests").glob("*.json"):  # no clock times at all
-        txt = f.read_text()
-        assert not re.search(r"\d{2}:\d{2}|\d{8}T\d{6}|_seconds", txt), f.name
+    assert all("expected_key_list" not in x for x in man["sessions"])  # one key per note
     _run(store, "qwen2.5-7b", STUDY_VARIANTS, tasks)  # the same run
     assert runs.run_status(store)["swap_rules_current"].iloc[0]
     assert store.list_runs() == [rid]
@@ -217,7 +164,7 @@ def test_swap_rules_are_kept_per_session(tmp_path, monkeypatch):
         log=quiet,
     )
     assert "older swap rules" not in (res["path"] / "README.md").read_text()
-    # new swap rules make a new folder: its flip counts could be subtracted from the first
+    # new swap rules make a new folder
     fp1 = merge.fingerprint(store.manifests([rid]), attrs)
     assert fp1["hash"] != fp0["hash"]
     rows = store.read_rows([rid])  # the answers are in the fingerprint too

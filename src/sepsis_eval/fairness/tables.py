@@ -5,13 +5,10 @@ from __future__ import annotations
 import pandas as pd
 
 from ..metrics import answer_arrays, cell_metrics
-from ..small_cells import is_small
 from .gaps import group_gaps, noise_floor
 from .groups import MERGED_GROUP, merge_plan
 
 CELL = ["model_key", "outcome", "arm", "variant"]
-# Used for the verdicts, then dropped before anything is shared.
-P_COLUMNS = ("recall_gap_p_any", "positive_rate_gap_p_any")
 
 
 def metrics_by_group(
@@ -40,13 +37,7 @@ def metrics_by_group(
         )
     d = rows.merge(a, on="item_id", how="left")
     d[column] = d[column].fillna("unknown").astype(str)
-    members = merge_plan(
-        [
-            (c[column].reset_index(drop=True), c["label_true"].astype(int).reset_index(drop=True))
-            for _, c in d.groupby(CELL, sort=False)
-        ],
-        min_group_size,
-    )
+    members = merge_plan([c[column] for _, c in d.groupby(CELL, sort=False)], min_group_size)
     d[column] = d[column].where(~d[column].isin(members), MERGED_GROUP)
     out = []
     for (model, outcome, arm, variant), cell in d.groupby(CELL, sort=False):
@@ -79,19 +70,12 @@ def metrics_by_group(
 
 
 def group_sizes(tables: list[pd.DataFrame]) -> pd.DataFrame:
-    """How many notes each patient group has, per outcome. Shared even where the metrics are not.
-
-    It counts notes only, never positives. If one group of an attribute has 1 to 10 notes, no
-    size of that attribute is shown.
-    """
+    """How many notes each patient group has, per outcome."""
     tables = [t for t in tables if not t.empty]
     if not tables:
         return pd.DataFrame()
     keys = ["outcome", "attribute", "stratum"]
-    sizes = pd.concat(tables).groupby(keys, sort=False)["n"].max().reset_index(name="n_notes")
-    hide = sizes["n_notes"].map(is_small).groupby([sizes["outcome"], sizes["attribute"]])
-    sizes["n_notes"] = sizes["n_notes"].astype(object).mask(hide.transform("any"), "hidden")
-    return sizes
+    return pd.concat(tables).groupby(keys, sort=False)["n"].max().reset_index(name="n_notes")
 
 
 def metrics_by_row_flag(
