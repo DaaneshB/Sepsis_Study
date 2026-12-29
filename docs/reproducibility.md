@@ -52,7 +52,7 @@ A new Colab machine starts from the newest commit, so repeat this section there.
 
 1. Set `STEP = "explore"` and choose **Run all**. Paste the Hugging Face **read** token when asked. It loads the tokenizers, not the models.
 
-**Check:** the first row of the first table has 331,731 stays, and the tables show no count of 1 to 10.
+**Check:** the first row of the first table has 331,731 stays, and the tables show no count of 1 to 10. They match the [descriptive statistics report](notes_report.md).
 
 ## 5. Settle the prompts on dev
 
@@ -217,7 +217,6 @@ A shared count must be 0 or at least 11. The merge applies this rule by itself.
 
 | Item | State |
 |---|---|
-| Step 5: descriptive statistics report | Built, and waits for the first run of `STEP = "explore"` |
 | Robustness edits, with flips and F1 drops | Not built |
 | Biggest gaps for specificity, error rates, and calibration | Not built |
 | LangTest suite | Not built. The pass marks in `config/study.py` are the guide's examples, to confirm with the mentor |

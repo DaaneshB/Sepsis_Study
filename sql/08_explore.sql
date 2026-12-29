@@ -3,7 +3,7 @@
 -- mimiciv_note tables.
 --
 -- These are raw counts, and some are 1 to 10. STEP = "explore" in the notebook hides those before
--- it shows a table (src/sepsis_eval/explore/tables.py), so run this file from the notebook only.
+-- it shows a table (src/sepsis_eval/explore/tables.py).
 --
 -- One row per number: part (which table), grp and item (which row), metric (which column).
 
